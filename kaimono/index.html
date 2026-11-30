@@ -179,7 +179,6 @@
     border: 1px solid var(--lp-line); border-radius: 999px;
     padding: 5px 14px; font-size: 13px; color: var(--lp-sub);
   }
-  #lp .shots { margin-top: 30px; display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
   #lp .shot { width: 300px; }
   #lp .pc-only { display: none; }
 
@@ -221,16 +220,14 @@
     #lp .trouble ul { grid-template-columns: repeat(3, 1fr); gap: 20px; }
     #lp .trouble li { font-size: 16px; padding: 20px 22px; }
 
-    #lp .hero { padding: 64px 0 40px; text-align: left; }
-    #lp .hero .in { display: flex; align-items: center; gap: 48px; }
-    #lp .hero .copy { flex: 1 1 42%; }
-    #lp .hero .appicon { margin-left: 0; margin-right: 0; }
-    #lp h1 { font-size: 52px; }
-    #lp .lead { font-size: 16px; }
-    #lp .pills { justify-content: flex-start; }
+    /* ★ファーストビューは中央ぞろえの1カラム（2026-12-01。下の 01〜06 と絵がかぶるため、
+       画面の絵は置かない） */
+    #lp .hero { padding: 72px 0 56px; }
+    #lp h1 { font-size: 64px; }
+    /* 大見出しは1行（スマホだけ2行に折る） */
+    #lp h1 br { display: none; }
+    #lp .lead { font-size: 16px; max-width: 640px; margin-left: auto; margin-right: auto; }
     #lp .badge img { height: 54px; }
-    #lp .hero .shots { flex: 1 1 58%; margin-top: 0; justify-content: flex-end; }
-    #lp .hero .shots .chat { margin-top: 56px; }
 
     #lp .feature { padding: 56px 0; text-align: left; }
     #lp .feature .in { display: flex; align-items: center; gap: 56px; }
@@ -282,10 +279,6 @@
         <li>広告に邪魔されない</li>
       </ul>
     </div>
-    <div class="shots">
-      <img class="shot chat pc-only" src="./lp/lp-chat.png" alt="LINE のトークに届いた買い物リスト" width="300" height="631">
-      <img class="shot" src="./lp/lp-hero.png" alt="アプリの買い物リストの画面" width="300" height="597">
-    </div>
   </div></section>
 
   <section class="feature"><div class="in">
@@ -294,7 +287,7 @@
       <h2>開いたら、すぐ書ける</h2>
       <p class="text">アカウントはいりません。買うものを書いて、お店で買ったらチェックするだけ。マニュアルを読まなくても使えます。ひとりで使っても、もちろん便利です。</p>
     </div>
-    <div class="pic"><img class="shot pc-only" src="./lp/lp-hero.png" alt="アプリの買い物リストの画面" width="300" height="597"></div>
+    <div class="pic"><img class="shot" src="./lp/lp-hero.png" alt="アプリの買い物リストの画面" width="300" height="597"></div>
   </div></section>
 
   <section class="feature flip"><div class="in">
