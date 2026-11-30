@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>買い物リスト</title>
+<style>
+  :root {
+    --ground: #F6F4EF;
+    --card: #FFFFFF;
+    --ink: #2F2E2C;
+    --sub: #5C5953;
+    --accent: #4A5A6A;
+    --stroke: #8C877D;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 22px; font-weight: 700; margin: 0; }
+  .remaining { font-size: 15px; color: var(--sub); }
+  .card { background: var(--card); border-radius: 14px; overflow: hidden; }
+  .row {
+    display: flex; align-items: flex-start; gap: 0;
+    width: 100%; padding: 0; margin: 0;
+    background: none; border: 0; text-align: left;
+    font: inherit; color: inherit; cursor: pointer;
+  }
+  .row + .row { border-top: 1px solid rgba(140, 135, 125, .35); }
+  .box {
+    flex: 0 0 56px; min-height: 56px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .box span {
+    width: 26px; height: 26px; border-radius: 7px;
+    border: 2px solid var(--stroke);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; color: var(--accent); font-weight: 700;
+  }
+  .body { flex: 1 1 auto; min-width: 0; padding: 12px 12px 12px 0; }
+  .name { font-size: 19px; word-break: break-word; }
+  .row[aria-checked="true"] .name { text-decoration: line-through; color: var(--sub); }
+  .pr {
+    display: inline-block; margin-right: 6px; padding: 1px 6px;
+    border: 1px solid var(--stroke); border-radius: 6px;
+    font-size: 12px; color: var(--sub); vertical-align: 2px;
+  }
+  .link {
+    display: inline-flex; align-items: center; min-height: 44px;
+    margin-top: 2px; padding: 0 12px;
+    border: 1px solid var(--stroke); border-radius: 8px;
+    color: var(--accent); font-size: 14px; text-decoration: none;
+  }
+  .foot { margin-top: 18px; color: var(--sub); font-size: 14px; }
+  .install {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 56px; margin-top: 12px; padding: 0 20px;
+    background: var(--accent); color: #fff; border-radius: 18px;
+    font-size: 17px; font-weight: 700; text-decoration: none;
+  }
+  .message { padding: 28px 4px; font-size: 17px; }
+  .message p { margin: 0 0 8px; }
+  .message .sub { color: var(--sub); font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---- decode: ここから（node のテストはこの間だけを取り出して使う） ---- */
+/**
+ * 共有リンクの #d= をほどく（Kaimono CLAUDE.md 4-7）。
+ * base64url → raw DEFLATE → JSON。
+ * 返り値: { ok: true, items: [{name, url, isPR}] } か { ok: false, reason: "broken"|"unsupported" }
+ */
+async function decodeShareCode(fragment) {
+  if (typeof DecompressionStream === "undefined") {
+    return { ok: false, reason: "unsupported" };
+  }
+  if (!fragment) return { ok: false, reason: "broken" };
+  try {
+    let base64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
+    while (base64.length % 4 !== 0) base64 += "=";
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const json = await new Response(stream).text();
+    const object = JSON.parse(json);
+
+    if (object.v !== 1 || !Array.isArray(object.i)) return { ok: false, reason: "broken" };
+    const items = [];
+    for (const one of object.i) {
+      if (typeof one.n !== "string") return { ok: false, reason: "broken" };
+      items.push({
+        name: one.n,
+        url: typeof one.u === "string" ? one.u : null,
+        isPR: one.p === 1
+      });
+    }
+    return { ok: true, items: items };
+  } catch (e) {
+    return { ok: false, reason: "broken" };
+  }
+}
+
+/** リンクのサイト名。アプリ（KaimonoCore の LinkText）と同じ並び */
+function siteName(url) {
+  let host;
+  try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return "リンク"; }
+  if (host.startsWith("www.")) host = host.slice(4);
+  const sites = [
+    ["amazon.", "Amazon"],
+    ["amzn.", "Amazon"],
+    ["rakuten.", "楽天市場"],
+    ["lohaco.", "LOHACO"],
+    ["shopping.yahoo.", "Yahoo!ショッピング"],
+    ["paypaymall.", "Yahoo!ショッピング"],
+    ["askul.", "アスクル"]
+  ];
+  for (const [pattern, name] of sites) {
+    if (host.includes(pattern)) return name;
+  }
+  return host;
+}
+/* ---- decode: ここまで ---- */
+
+/* ★App Store の URL が決まるまで「アプリに入れる」は出さない（CLAUDE.md 2-5。Step 7 で） */
+const APP_STORE_URL = null;
+
+/* チェックの置き場所。使えないときはメモリだけで動く（11章） */
+const store = (function () {
+  let memory = {};
+  function available() {
+    try {
+      window.localStorage.setItem("kaimono:test", "1");
+      window.localStorage.removeItem("kaimono:test");
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  const ok = available();
+  return {
+    read: function (key) {
+      try {
+        const raw = ok ? window.localStorage.getItem(key) : memory[key];
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    },
+    write: function (key, value) {
+      const raw = JSON.stringify(value);
+      try {
+        if (ok) window.localStorage.setItem(key, raw); else memory[key] = raw;
+      } catch (e) {
+        memory[key] = raw;
+      }
+    }
+  };
+})();
+
+/** #d= の中身からチェックの置き場所の名前を作る */
+function storageKey(fragment) {
+  let hash = 2166136261;
+  for (let i = 0; i < fragment.length; i++) {
+    hash ^= fragment.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return "kaimono:" + (hash >>> 0).toString(36) + ":" + fragment.length;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function showMessage(title, sub) {
+  document.getElementById("app").innerHTML =
+    '<div class="message"><p>' + escapeHTML(title) + "</p>" +
+    (sub ? '<p class="sub">' + escapeHTML(sub) + "</p>" : "") + "</div>";
+}
+
+function render(items, key) {
+  const checked = new Set(store.read(key));
+  const app = document.getElementById("app");
+
+  function remaining() {
+    let count = 0;
+    for (let i = 0; i < items.length; i++) if (!checked.has(i)) count++;
+    return count;
+  }
+
+  let rows = "";
+  items.forEach(function (item, index) {
+    const on = checked.has(index);
+    rows +=
+      '<button class="row" type="button" role="checkbox" aria-checked="' + on + '" data-index="' + index + '">' +
+        '<span class="box"><span>' + (on ? "✓" : "") + "</span></span>" +
+        '<span class="body">' +
+          '<span class="name">' + (item.isPR ? '<span class="pr">PR</span>' : "") + escapeHTML(item.name) + "</span>" +
+        "</span>" +
+      "</button>";
+    if (item.url) {
+      rows +=
+        '<div style="padding:0 12px 10px 56px;background:var(--card)">' +
+          '<a class="link" href="' + escapeHTML(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+            escapeHTML(siteName(item.url)) + "で見る</a>" +
+        "</div>";
+    }
+  });
+
+  app.innerHTML =
+    "<header><h1>買い物リスト</h1>" +
+      '<span class="remaining" id="remaining">あと' + remaining() + "品</span></header>" +
+    '<div class="card">' + rows + "</div>" +
+    '<p class="foot">アプリがなくても、このままチェックできます。</p>' +
+    (APP_STORE_URL ? '<a class="install" href="' + APP_STORE_URL + '">アプリに入れる（無料・登録なし）</a>' : "");
+
+  app.querySelectorAll(".row").forEach(function (row) {
+    row.addEventListener("click", function () {
+      const index = Number(row.dataset.index);
+      if (checked.has(index)) checked.delete(index); else checked.add(index);
+      const on = checked.has(index);
+      row.setAttribute("aria-checked", String(on));
+      row.querySelector(".box span").textContent = on ? "✓" : "";
+      document.getElementById("remaining").textContent = "あと" + remaining() + "品";
+      store.write(key, Array.from(checked));
+    });
+  });
+}
+
+(async function () {
+  const hash = location.hash || "";
+  const fragment = hash.startsWith("#d=") ? hash.slice(3) : "";
+  if (!fragment) {
+    return showMessage("このリンクは開けませんでした。", "送った人にもう一度送ってもらってください。");
+  }
+  const result = await decodeShareCode(fragment);
+  if (!result.ok) {
+    if (result.reason === "unsupported") {
+      return showMessage("このブラウザでは開けません。", "Safari か Chrome で開いてください。");
+    }
+    return showMessage("このリンクは開けませんでした。", "送った人にもう一度送ってもらってください。");
+  }
+  render(result.items, storageKey(fragment));
+})();
+</script>
+</body>
+</html>
