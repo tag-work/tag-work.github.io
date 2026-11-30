@@ -97,6 +97,11 @@
     font-size: 17px; font-weight: 700; text-decoration: none;
   }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  .help { margin-top: 22px; }
+  .help h2 { font-size: 17px; margin: 0 0 6px; }
+  .help ol { margin: 0 0 14px 1.2em; padding: 0; font-size: 15px; line-height: 1.9; }
+  .help li { margin-bottom: 2px; }
+  .help a { color: var(--accent); }
   .message { padding: 28px 4px; font-size: 17px; }
   .message p { margin: 0 0 8px; }
   .message .sub { color: var(--sub); font-size: 15px; }
@@ -244,10 +249,25 @@ function escapeHTML(text) {
   });
 }
 
-function showMessage(title, sub) {
+function showMessage(title, sub, withHelp) {
   document.getElementById("app").innerHTML =
     '<div class="message"><p>' + escapeHTML(title) + "</p>" +
-    (sub ? '<p class="sub">' + escapeHTML(sub) + "</p>" : "") + "</div>";
+    (sub ? '<p class="sub">' + escapeHTML(sub) + "</p>" : "") +
+    (withHelp ? helpHTML() : "") + "</div>";
+}
+
+/** サポートの入口（#d= が無いときに出す。ストアのサポートURLはここ） */
+function helpHTML() {
+  return '<div class="help">' +
+    "<h2>超買い物リストの使い方</h2>" +
+    "<ol>" +
+      "<li>アプリの下の入力欄に、買うものを書いて Enter。</li>" +
+      "<li>買ったら行を押してチェック。少しすると「今日買ったもの」に移ります。</li>" +
+      "<li>右上の「LINEで送る」で、家族にリストを送れます。受け取った人はこのページでチェックできます。</li>" +
+    "</ol>" +
+    '<p class="sub">困ったときは <a href="mailto:hey@tagc.works">hey@tagc.works</a> までご連絡ください。</p>' +
+    '<p class="sub"><a href="./privacy.html">プライバシーポリシー</a></p>' +
+    "</div>";
 }
 
 function render(items, key) {
@@ -388,7 +408,8 @@ function confetti() {
   const hash = location.hash || "";
   const fragment = hash.startsWith("#d=") ? hash.slice(3) : "";
   if (!fragment) {
-    return showMessage("このリンクは開けませんでした。", "送った人にもう一度送ってもらってください。");
+    // #d= が無いときは、使い方とお問い合わせを出す（ストアのサポートURL）
+    return showMessage("超買い物リスト", "買い物リストを送り合えるアプリです。", true);
   }
   const result = await decodeShareCode(fragment);
   if (!result.ok) {
