@@ -45,6 +45,8 @@
     font: inherit; color: inherit; cursor: pointer;
   }
   .row + .row { border-top: 1px solid rgba(140, 135, 125, .35); }
+  /* 見るだけの行（#done=。チェック欄が無いぶん、左の余白を自分で取る） */
+  .row.done { cursor: default; padding-left: 16px; }
   .box {
     flex: 0 0 56px; min-height: 56px;
     display: flex; align-items: center; justify-content: center;
@@ -136,6 +138,12 @@ async function decodeShareCode(fragment) {
     const object = JSON.parse(json);
 
     if (object.v !== 1 || !Array.isArray(object.i)) return { ok: false, reason: "broken" };
+    /* 種類（4-8）。k が無ければ今までの「送るリスト」。知らない k は開けない */
+    let kind = "list";
+    if (typeof object.k === "string") {
+      if (object.k !== "done") return { ok: false, reason: "broken" };
+      kind = "done";
+    }
     const items = [];
     for (const one of object.i) {
       if (typeof one.n !== "string") return { ok: false, reason: "broken" };
@@ -145,9 +153,35 @@ async function decodeShareCode(fragment) {
         isPR: one.p === 1
       });
     }
-    return { ok: true, items: items };
+    return { ok: true, kind: kind, items: items };
   } catch (e) {
     return { ok: false, reason: "broken" };
+  }
+}
+
+/**
+ * 返事のリンク `#done=` を作る（CLAUDE.md 4-8）。
+ * JSON `{"v":1,"k":"done","i":[{"n":"卵"},…]}` → raw DEFLATE → base64url。
+ * 作れないとき（古いブラウザ・4,000文字を超えた・0品）は null＝リンクを付けない。
+ */
+const DONE_BASE = "https://tagc.works/kaimono/#done=";
+const MAX_FRAGMENT = 4000;
+
+async function encodeDoneCode(names) {
+  if (typeof CompressionStream === "undefined") return null;
+  if (!names || names.length === 0) return null;
+  try {
+    const object = { v: 1, k: "done", i: names.map(function (n) { return { n: n }; }) };
+    const bytes = new TextEncoder().encode(JSON.stringify(object));
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    const packed = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < packed.length; i++) binary += String.fromCharCode(packed[i]);
+    const fragment = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (fragment.length > MAX_FRAGMENT) return null;
+    return DONE_BASE + fragment;
+  } catch (e) {
+    return null;
   }
 }
 
@@ -184,10 +218,18 @@ function boughtMessage(names, checkedIndexes) {
     if (checkedIndexes.indexOf(index) >= 0) bought.push(name); else left.push(name);
   });
   if (bought.length === 0) return null;
+  const list = bought.map(function (n) { return "・" + n; }).join("\n");
   if (left.length === 0) {
-    return "全部買いました！\n" + bought.map(function (n) { return "・" + n; }).join("\n");
+    return "全部買いました！\n" + list;
   }
-  return bought.length + "品買いました（まだ：" + left.join("、") + "）";
+  // ★途中のときも、買った品を並べる（2-5 の例。どれを買ったか、送った人に分かるように）
+  return bought.length + "品買いました（まだ：" + left.join("、") + "）\n" + list;
+}
+
+/** 文面の最後に付ける返事のリンク（2-8）。リンクが無ければ文面だけ */
+function withDoneLink(text, link) {
+  if (!link) return text;
+  return text + "\n\nリストに反映するときは、ここを開いてください\n" + link;
 }
 /* ---- message: ここまで ---- */
 
@@ -272,9 +314,30 @@ function helpHTML() {
     "</div>";
 }
 
+/**
+ * 返事のリンク `#done=` で開かれたとき（CLAUDE.md 2-8 の3）。
+ * ★買ってくれたものを並べるだけ。チェック欄は出さない
+ */
+function renderDone(items) {
+  let rows = "";
+  items.forEach(function (item) {
+    rows +=
+      '<div class="row done">' +
+        '<span class="body"><span class="name">' + escapeHTML(item.name) + "</span></span>" +
+      "</div>";
+  });
+  document.getElementById("app").innerHTML =
+    "<header><h1>買ってくれたもの</h1>" +
+      '<span class="remaining">' + items.length + "品</span></header>" +
+    '<div class="card">' + rows + "</div>" +
+    '<p class="foot">アプリで開くと、リストに反映できます。</p>';
+}
+
 function render(items, key) {
   const checked = new Set(store.read(key));
   const app = document.getElementById("app");
+  /** 返事のリンク（2-8）。チェックが変わるたびに作り直す Promise */
+  let doneLink = null;
 
   function remaining() {
     let count = 0;
@@ -326,14 +389,23 @@ function render(items, key) {
     // 「買ったものを LINEで知らせる」（2-5）
     const notify = document.getElementById("notify");
     if (text) {
+      // ★返事のリンク（2-8）は先に作っておく。押したときは、ほぼ出来上がっている
+      const boughtNames = [];
+      items.forEach(function (item, index) {
+        if (checked.has(index)) boughtNames.push(item.name);
+      });
+      doneLink = encodeDoneCode(boughtNames);
       notify.innerHTML =
         '<button class="notify' + (all ? " big" : "") + '" type="button" id="notifyBtn">' +
         "買ったものを LINEで知らせる</button>";
-      document.getElementById("notifyBtn").addEventListener("click", function () {
-        location.href = "https://line.me/R/share?text=" + encodeURIComponent(text);
+      document.getElementById("notifyBtn").addEventListener("click", async function () {
+        let link = null;
+        try { link = await doneLink; } catch (e) { link = null; }
+        location.href = "https://line.me/R/share?text=" + encodeURIComponent(withDoneLink(text, link));
       });
     } else {
       notify.innerHTML = "";
+      doneLink = null;
     }
 
     // ねぎらい（2-5）。全部チェックしたときだけ。外したら引っ込める
@@ -438,17 +510,30 @@ function confetti() {
 
 (async function () {
   const hash = location.hash || "";
-  const fragment = hash.startsWith("#d=") ? hash.slice(3) : "";
+  // #d=＝送られてきたリスト（2-5）、#done=＝買ってくれた知らせ（2-8）
+  let kind = null;
+  let fragment = "";
+  if (hash.startsWith("#done=")) {
+    kind = "done";
+    fragment = hash.slice(6);
+  } else if (hash.startsWith("#d=")) {
+    kind = "list";
+    fragment = hash.slice(3);
+  }
   if (!fragment) {
-    // #d= が無いときは、使い方とお問い合わせを出す（ストアのサポートURL）
+    // どちらも無いときは、使い方とお問い合わせを出す（ストアのサポートURL）
     return showMessage("超買い物リスト", "買い物リストを送り合えるアプリです。", true);
   }
   const result = await decodeShareCode(fragment);
-  if (!result.ok) {
+  // ★# のあとの名前と、中の k が食い違うものは開けないものとして扱う
+  if (!result.ok || result.kind !== kind) {
     if (result.reason === "unsupported") {
       return showMessage("このブラウザでは開けません。", "Safari か Chrome で開いてください。");
     }
     return showMessage("このリンクは開けませんでした。", "送った人にもう一度送ってもらってください。");
+  }
+  if (kind === "done") {
+    return renderDone(result.items);
   }
   render(result.items, storageKey(fragment));
 })();
