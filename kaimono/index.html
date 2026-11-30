@@ -164,7 +164,10 @@ async function decodeShareCode(fragment) {
  * JSON `{"v":1,"k":"done","i":[{"n":"卵"},…]}` → raw DEFLATE → base64url。
  * 作れないとき（古いブラウザ・4,000文字を超えた・0品）は null＝リンクを付けない。
  */
-const DONE_BASE = "https://tagc.works/kaimono/#done=";
+/* ★LINE のトークで押しても LINE の中のブラウザで開かないようにする印（2-5・11章）。
+   アプリが入っていればアプリ、無ければ Safari で開く */
+const OPEN_EXTERNAL = "openExternalBrowser=1";
+const DONE_BASE = "https://tagc.works/kaimono/?" + OPEN_EXTERNAL + "#done=";
 const MAX_FRAGMENT = 4000;
 
 async function encodeDoneCode(names) {
@@ -178,7 +181,8 @@ async function encodeDoneCode(names) {
     let binary = "";
     for (let i = 0; i < packed.length; i++) binary += String.fromCharCode(packed[i]);
     const fragment = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    if (fragment.length > MAX_FRAGMENT) return null;
+    /* 上限はクエリの分も込みで数える（4-7） */
+    if (fragment.length + OPEN_EXTERNAL.length > MAX_FRAGMENT) return null;
     return DONE_BASE + fragment;
   } catch (e) {
     return null;
@@ -235,6 +239,36 @@ function withDoneLink(text, link) {
 
 /* ★App Store の URL が決まるまでボタンは出さない（CLAUDE.md 2-5。7b で入れる） */
 const APP_STORE_URL = null;
+
+/* ---- openapp: ここから（node のテストはこの間だけを取り出して使う） ---- */
+/**
+ * 「アプリで開く」（2-5。LINE の中のブラウザなどで開いてしまったときの逃げ道）。
+ * `kaimono://receive#…` を叩き、1秒たってもこのページに残っていれば
+ * 「アプリが入っていないようです」と出す。★iPhone・iPad のときだけ置く
+ */
+function openInAppHTML(hash) {
+  if (!isApplePhone()) return "";
+  return '<button class="notify" type="button" id="openApp" data-hash="' + escapeHTML(hash) + '">' +
+    "アプリで開く</button><p class=\"sub\" id=\"openAppNote\" hidden>アプリが入っていないようです。</p>";
+}
+
+function wireOpenInApp() {
+  const button = document.getElementById("openApp");
+  if (!button) return;
+  button.addEventListener("click", function () {
+    const note = document.getElementById("openAppNote");
+    let left = false;
+    const onHide = function () { left = true; };
+    document.addEventListener("visibilitychange", onHide, { once: true });
+    window.location.href = "kaimono://receive#" + button.dataset.hash;
+    setTimeout(function () {
+      document.removeEventListener("visibilitychange", onHide);
+      if (!left && !document.hidden && note) note.hidden = false;
+    }, 1000);
+  });
+}
+
+/* ---- openapp: ここまで ---- */
 
 /* アプリの案内は iPhone・iPad のときだけ（2-5） */
 function isApplePhone() {
@@ -318,7 +352,7 @@ function helpHTML() {
  * 返事のリンク `#done=` で開かれたとき（CLAUDE.md 2-8 の3）。
  * ★買ってくれたものを並べるだけ。チェック欄は出さない
  */
-function renderDone(items) {
+function renderDone(items, fragment) {
   let rows = "";
   items.forEach(function (item) {
     rows +=
@@ -330,10 +364,12 @@ function renderDone(items) {
     "<header><h1>買ってくれたもの</h1>" +
       '<span class="remaining">' + items.length + "品</span></header>" +
     '<div class="card">' + rows + "</div>" +
-    '<p class="foot">アプリで開くと、リストに反映できます。</p>';
+    '<p class="foot">アプリで開くと、リストに反映できます。</p>' +
+    openInAppHTML("done=" + fragment);
+  wireOpenInApp();
 }
 
-function render(items, key) {
+function render(items, key, fragment) {
   const checked = new Set(store.read(key));
   const app = document.getElementById("app");
   /** 返事のリンク（2-8）。チェックが変わるたびに作り直す Promise */
@@ -371,6 +407,7 @@ function render(items, key) {
     '<div class="card">' + rows + "</div>" +
     '<div id="notify"></div>' +
     '<p class="foot">アプリがなくても、このままチェックできます。</p>' +
+    openInAppHTML("d=" + fragment) +
     (isApplePhone()
       ? '<div class="appnote">このリストは「超買い物リスト」で作りました。無料・登録なし' +
         (APP_STORE_URL ? '<br><a class="store" href="' + APP_STORE_URL + '">アプリに入れる</a>' : "") +
@@ -431,6 +468,7 @@ function render(items, key) {
     });
   });
 
+  wireOpenInApp();
   update();
 }
 
@@ -533,9 +571,9 @@ function confetti() {
     return showMessage("このリンクは開けませんでした。", "送った人にもう一度送ってもらってください。");
   }
   if (kind === "done") {
-    return renderDone(result.items);
+    return renderDone(result.items, fragment);
   }
-  render(result.items, storageKey(fragment));
+  render(result.items, storageKey(fragment), fragment);
 })();
 </script>
 </body>
