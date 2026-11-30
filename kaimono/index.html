@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
-<title>買い物リスト</title>
-<meta property="og:title" content="買い物リスト">
-<meta property="og:description" content="届いた買い物リストを開いて、買ったものをチェックできます">
+<!-- ★#d= / #done= で開かれたときは、紹介のページ（#lp）を出さずに買い物リストを出す。
+     # のあとはサーバーに届かないので、ここでいちばん先に印を付けてちらつきを防ぐ -->
+<script>if (/^#(d|done)=/.test(location.hash)) document.documentElement.classList.add("is-list");</script>
+<title>超シンプル買い物リスト｜もう、買い忘れない。</title>
+<meta name="description" content="買うものを書いて、お店でチェックするだけの買い物リスト。家族には LINE で送れて、受け取った家族はアプリがなくてもチェックできます。無料・アカウント不要。">
+<link rel="canonical" href="https://tagc.works/kaimono/">
+<meta name="apple-itunes-app" content="app-id=6840890017">
+<meta property="og:title" content="超シンプル買い物リスト｜もう、買い忘れない。">
+<meta property="og:description" content="買うものを書いて、お店でチェックするだけの買い物リスト。家族には LINE で送れて、受け取った家族はアプリがなくてもチェックできます。無料・アカウント不要。">
+<meta property="og:image" content="https://tagc.works/kaimono/lp/ogp.png">
+<meta property="og:url" content="https://tagc.works/kaimono/">
 <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --ground: #F6F4EF;
@@ -109,9 +117,273 @@
   .message { padding: 28px 4px; font-size: 17px; }
   .message p { margin: 0 0 8px; }
   .message .sub { color: var(--sub); font-size: 15px; }
+
+  /* ===== 紹介のページ（#d= / #done= が無いとき）=====================
+     ★LP の見た目はぜんぶ `#lp` の下に閉じ込める。
+     買い物リスト側の .wrap / .row / .card などとぶつけないため */
+  html.is-list #lp { display: none; }
+  html:not(.is-list) #app { display: none; }
+  html:not(.is-list) body { overflow-x: hidden; }
+  /* 買い物リストを出しているあいだは、共通フッターも隠す */
+  html.is-list .tagc-footer { display: none; }
+
+  #lp {
+    --lp-navy: #4A5A6A;
+    --lp-sub: #6B6862;
+    --lp-line: #E6E2DA;
+    --lp-band: #EDEAE3;
+    line-height: 1.8;
+  }
+  #lp .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  #lp img { display: block; max-width: 100%; height: auto; }
+
+  /* 上のブランド */
+  #lp .brandbar { border-bottom: 1px solid var(--lp-line); }
+  #lp .brandbar .in {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-top: 14px; padding-bottom: 14px;
+  }
+  #lp .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  #lp .brand .mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--lp-navy); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  /* 右上の tagc.works は PC だけ（見本どおり） */
+  #lp .site { display: none; font-size: 13px; color: var(--lp-sub); }
+
+  /* こんな悩み */
+  #lp .trouble { background: var(--lp-band); padding: 36px 0 30px; text-align: center; }
+  #lp .trouble h2 { font-size: 21px; font-weight: 700; margin: 0 0 20px; }
+  #lp .trouble ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  #lp .trouble li {
+    background: var(--ground); border: 1.5px solid var(--ink); border-radius: 16px;
+    padding: 14px 18px; font-size: 15px; font-weight: 700; text-align: left;
+  }
+  #lp .arrow { margin: 18px auto 0; display: block; }
+
+  /* ファーストビュー */
+  #lp .hero { padding: 40px 0 10px; text-align: center; }
+  #lp .appicon { width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 14px; }
+  #lp .appname { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--lp-navy); }
+  #lp h1 { margin: 0 0 18px; font-size: 38px; font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
+  #lp .lead { margin: 0 0 24px; font-size: 15px; color: var(--lp-sub); }
+  #lp .cta { margin: 0 0 16px; }
+  #lp .badge { display: inline-block; line-height: 0; }
+  #lp .badge img { height: 48px; width: auto; }
+  #lp .pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  #lp .pills li {
+    border: 1px solid var(--lp-line); border-radius: 999px;
+    padding: 5px 14px; font-size: 13px; color: var(--lp-sub);
+  }
+  #lp .shots { margin-top: 30px; display: flex; gap: 24px; justify-content: center; align-items: flex-start; }
+  #lp .shot { width: 300px; }
+  #lp .pc-only { display: none; }
+
+  /* 01〜06 */
+  #lp .feature { padding: 34px 0; text-align: center; }
+  #lp .feature .num { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--lp-navy); letter-spacing: .08em; }
+  #lp .feature h2 { margin: 0 0 14px; font-size: 24px; font-weight: 700; line-height: 1.45; }
+  #lp .feature p.text { margin: 0 auto; max-width: 34em; font-size: 15px; color: var(--lp-sub); }
+  #lp .feature .shot { margin: 24px auto 0; }
+
+  /* よくある質問 */
+  #lp .faq { padding: 30px 0 10px; }
+  #lp .faq h2 { margin: 0 0 18px; font-size: 21px; font-weight: 700; }
+  #lp .faq dl { margin: 0; }
+  #lp .faq dt { font-size: 16px; font-weight: 700; margin: 0; }
+  #lp .faq dd { margin: 6px 0 0; font-size: 15px; color: var(--lp-sub); }
+  #lp .faq .qa { padding: 18px 0; border-top: 1px solid var(--lp-line); }
+  #lp .faq .qa:first-child { border-top: 0; }
+
+  /* 困ったときは */
+  #lp .support { padding: 20px 0 34px; }
+  #lp .support .lpbox { background: var(--card); border-radius: 18px; padding: 22px 20px; }
+  #lp .support h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+  #lp .support p { margin: 0; font-size: 15px; color: var(--lp-sub); }
+  #lp .support a { color: var(--ink); font-weight: 700; }
+
+  /* もう一度 */
+  #lp .last { padding: 10px 0 34px; text-align: center; }
+  #lp .last .appicon { width: 72px; height: 72px; border-radius: 17px; }
+  #lp .last h2 { margin: 0 0 18px; font-size: 22px; font-weight: 700; }
+  #lp .policy { margin: 0; padding: 0 20px 10px; text-align: center; font-size: 13px; }
+  #lp .policy a { color: var(--lp-sub); }
+
+  @media (min-width: 768px) {
+    #lp .pc-only { display: block; }
+    #lp .site { display: inline; }
+    #lp .trouble { padding: 56px 0 44px; }
+    #lp .trouble h2 { font-size: 28px; margin-bottom: 28px; }
+    #lp .trouble ul { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    #lp .trouble li { font-size: 16px; padding: 20px 22px; }
+
+    #lp .hero { padding: 64px 0 40px; text-align: left; }
+    #lp .hero .in { display: flex; align-items: center; gap: 48px; }
+    #lp .hero .copy { flex: 1 1 42%; }
+    #lp .hero .appicon { margin-left: 0; margin-right: 0; }
+    #lp h1 { font-size: 52px; }
+    #lp .lead { font-size: 16px; }
+    #lp .pills { justify-content: flex-start; }
+    #lp .badge img { height: 54px; }
+    #lp .hero .shots { flex: 1 1 58%; margin-top: 0; justify-content: flex-end; }
+    #lp .hero .shots .chat { margin-top: 56px; }
+
+    #lp .feature { padding: 56px 0; text-align: left; }
+    #lp .feature .in { display: flex; align-items: center; gap: 56px; }
+    #lp .feature .words { flex: 1 1 50%; }
+    #lp .feature .pic { flex: 1 1 50%; display: flex; justify-content: center; }
+    #lp .feature h2 { font-size: 30px; }
+    #lp .feature p.text { margin-left: 0; }
+    #lp .feature .shot { margin: 0; }
+    /* 左右交互（奇数は文字が左、偶数は絵が左） */
+    #lp .feature.flip .in { flex-direction: row-reverse; }
+
+    #lp .faq { padding: 48px 0 20px; }
+    #lp .faq h2 { font-size: 28px; }
+    #lp .support { padding: 20px 0 56px; }
+    #lp .last { padding: 10px 0 56px; }
+  }
 </style>
 </head>
 <body>
+<main id="lp">
+
+  <div class="brandbar"><div class="in">
+    <span class="brand"><span class="mark">超</span>超シンプルシリーズ</span>
+    <span class="site">tagc.works</span>
+  </div></div>
+
+  <section class="trouble"><div class="in">
+    <h2>こんな悩み、ありませんか？</h2>
+    <ul>
+      <li>買い忘れて、もう一度お店に行くことがある</li>
+      <li>LINEで買い物を頼むと、長いメッセージになって家族が読みにくい</li>
+      <li>家族にも同じアプリを入れてもらうのは面倒</li>
+    </ul>
+    <svg class="arrow" width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true">
+      <path d="M2 2l12 12L26 2" stroke="#4A5A6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div></section>
+
+  <section class="hero"><div class="in">
+    <div class="copy">
+      <img class="appicon" src="./lp/icon.png" alt="超シンプル買い物リストのアイコン" width="88" height="88">
+      <p class="appname">超シンプル買い物リスト</p>
+      <h1>もう、<br>買い忘れない。</h1>
+      <p class="lead">買うものを書いて、お店で買ったらチェックするだけ。リストは LINE で家族に送れます。受け取った家族は、アプリがなくてもチェックできます。</p>
+      <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6840890017"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+      <ul class="pills">
+        <li>無料</li>
+        <li>アカウント不要</li>
+        <li>広告に邪魔されない</li>
+      </ul>
+    </div>
+    <div class="shots">
+      <img class="shot chat pc-only" src="./lp/lp-chat.png" alt="LINE のトークに届いた買い物リスト" width="300" height="631">
+      <img class="shot" src="./lp/lp-hero.png" alt="アプリの買い物リストの画面" width="300" height="597">
+    </div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">01</p>
+      <h2>開いたら、すぐ書ける</h2>
+      <p class="text">アカウントはいりません。買うものを書いて、お店で買ったらチェックするだけ。マニュアルを読まなくても使えます。ひとりで使っても、もちろん便利です。</p>
+    </div>
+    <div class="pic"><img class="shot pc-only" src="./lp/lp-hero.png" alt="アプリの買い物リストの画面" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">02</p>
+      <h2>リストをそのまま<br>LINE で送れる</h2>
+      <p class="text">「LINEで送る」を押すだけ。家族とのいつものトークに、リストとリンクが届きます。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-chat.png" alt="LINE のトークに届いた買い物リスト" width="300" height="631"></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">03</p>
+      <h2>家族はアプリなしで<br>チェックできる</h2>
+      <p class="text">家族は、LINE に届いたリンクを開けば、そのままチェックできます。iPhone でも Android でも。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-web.png" alt="家族がブラウザで開いた買い物リスト" width="300" height="631"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">04</p>
+      <h2>買ったものが、<br>あなたのリストに届く</h2>
+      <p class="text">買い物を終えた家族が「買ったものを LINEで知らせる」を押すと、あなたに LINE が届きます。そのリンクを開いてボタンを1回押せば、あなたのリストでも買ったことになります。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-report.png" alt="買ってくれたものが届いた画面" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">05</p>
+      <h2>前に買ったものから、<br>すぐ入れられる</h2>
+      <p class="text">いつもの品はひと押しで入ります。そろそろ買う時期の品は、アプリが教えてくれます。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-history.png" alt="前に買ったものの画面" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">06</p>
+      <h2>ホーム画面から、<br>そのままチェック</h2>
+      <p class="text">ホーム画面にウィジェットを置けば、アプリを開かずに、品を押すだけでチェックできます。残りの品もひと目でわかります。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-widget.png" alt="ホーム画面のウィジェット" width="300" height="597"></div>
+  </div></section>
+
+  <section class="faq"><div class="in">
+    <h2>よくある質問</h2>
+    <dl>
+      <div class="qa">
+        <dt>Q. 無料ですか？</dt>
+        <dd>はい、無料で使えます。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. 家族もアプリを入れる必要がありますか？</dt>
+        <dd>いりません。家族は、LINE に届いたリンクを開けば、そのままチェックできます。iPhone でも Android でも使えます。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. アカウントは必要ですか？</dt>
+        <dd>いりません。メールアドレスもパスワードも使いません。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. リストの中身はどこに保存されますか？</dt>
+        <dd>あなたの iPhone の中だけです。LINE で送るときも、リストはリンクの中に入っていて、サーバーには保存しません。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. Android 版はありますか？</dt>
+        <dd>いまは iPhone 版だけです。リストを受け取る家族は、Android でもチェックできます。</dd>
+      </div>
+    </dl>
+  </div></section>
+
+  <section class="support"><div class="in">
+    <div class="lpbox">
+      <h2>困ったときは</h2>
+      <p>うまく動かないときや、わからないことがあるときは、メールでお知らせください。<br>
+      <a href="mailto:hey@tagc.works">hey@tagc.works</a><br>
+      アプリの「このアプリについて」からもメールを送れます。</p>
+    </div>
+  </div></section>
+
+  <section class="last"><div class="in">
+    <img class="appicon" src="./lp/icon.png" alt="" width="72" height="72">
+    <h2>超シンプル買い物リスト</h2>
+    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6840890017"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+  </div></section>
+
+  <p class="policy"><a href="./privacy.html">プライバシーポリシー</a></p>
+
+</main>
+
 <div class="wrap" id="app"></div>
 
 <script>
@@ -327,25 +599,10 @@ function escapeHTML(text) {
   });
 }
 
-function showMessage(title, sub, withHelp) {
+function showMessage(title, sub) {
   document.getElementById("app").innerHTML =
     '<div class="message"><p>' + escapeHTML(title) + "</p>" +
-    (sub ? '<p class="sub">' + escapeHTML(sub) + "</p>" : "") +
-    (withHelp ? helpHTML() : "") + "</div>";
-}
-
-/** サポートの入口（#d= が無いときに出す。ストアのサポートURLはここ） */
-function helpHTML() {
-  return '<div class="help">' +
-    "<h2>超買い物リストの使い方</h2>" +
-    "<ol>" +
-      "<li>アプリの下の入力欄に、買うものを書いて Enter。</li>" +
-      "<li>買ったら行を押してチェック。少しすると「今日買ったもの」に移ります。</li>" +
-      "<li>右上の「LINEで送る」で、家族にリストを送れます。受け取った人はこのページでチェックできます。</li>" +
-    "</ol>" +
-    '<p class="sub">困ったときは <a href="mailto:hey@tagc.works">hey@tagc.works</a> までご連絡ください。</p>' +
-    '<p class="sub"><a href="./privacy.html">プライバシーポリシー</a></p>' +
-    "</div>";
+    (sub ? '<p class="sub">' + escapeHTML(sub) + "</p>" : "") + "</div>";
 }
 
 /**
@@ -559,8 +816,9 @@ function confetti() {
     fragment = hash.slice(3);
   }
   if (!fragment) {
-    // どちらも無いときは、使い方とお問い合わせを出す（ストアのサポートURL）
-    return showMessage("超買い物リスト", "買い物リストを送り合えるアプリです。", true);
+    // ★どちらも無いときは、静的に書いてある紹介のページ（#lp）がそのまま出ている。
+    // ここでは何もしない（JS を切っていても読めるように、LP は HTML に直接書いてある）
+    return;
   }
   const result = await decodeShareCode(fragment);
   // ★# のあとの名前と、中の k が食い違うものは開けないものとして扱う
@@ -576,5 +834,20 @@ function confetti() {
   render(result.items, storageKey(fragment), fragment);
 })();
 </script>
+<!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
+<footer class="tagc-footer">
+<style>
+/* 各ページの footer{} ルールに巻き込まれないよう、背景と色は明示的に打ち消す。
+   薄くするのは内側だけ。外側に opacity をかけると背景ごと薄くなって濁る */
+.tagc-footer{margin:44px 0 0;padding:0;border:0;background:none;color:inherit;
+  font-family:inherit;font-weight:400;font-size:12px;line-height:2;
+  letter-spacing:0;text-align:center}
+.tagc-footer .in{padding:20px 16px 28px}
+.tagc-footer a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tagc-footer .s{display:inline-block;width:.9em}
+</style>
+<div class="in">© 2026 <a href="https://tagc.works/">tagc.works</a><span class="s"> </span>生活の困りごとを楽しく解決したい</div>
+</footer>
+<!-- FOOTER:END -->
 </body>
 </html>
