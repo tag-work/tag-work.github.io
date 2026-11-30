@@ -409,8 +409,8 @@ function render(items, key, fragment) {
     '<p class="foot">アプリがなくても、このままチェックできます。</p>' +
     openInAppHTML("d=" + fragment) +
     (isApplePhone()
-      ? '<div class="appnote">このリストは「超買い物リスト」で作りました。無料・登録なし' +
-        (APP_STORE_URL ? '<br><a class="store" href="' + APP_STORE_URL + '">アプリに入れる</a>' : "") +
+      ? '<div class="appnote">このリストは「超買い物リスト」で作りました。無料・アカウント不要' +
+        (APP_STORE_URL ? '<br><a class="store" href="' + APP_STORE_URL + '">アプリに入れる（無料・アカウント不要）</a>' : "") +
         "</div>"
       : "");
 
