@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <title>買い物リスト</title>
+<meta property="og:title" content="買い物リスト">
+<meta property="og:description" content="届いた買い物リストを開いて、買ったものをチェックできます">
+<meta property="og:type" content="website">
 <style>
   :root {
     --ground: #F6F4EF;
@@ -73,6 +76,27 @@
     background: var(--accent); color: #fff; border-radius: 18px;
     font-size: 17px; font-weight: 700; text-decoration: none;
   }
+  .notify {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 56px; margin-top: 14px; padding: 0 18px;
+    border: 1px solid var(--stroke); border-radius: 18px;
+    background: none; color: var(--accent);
+    font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+  }
+  .notify.big { min-height: 64px; font-size: 18px; background: var(--accent); color: #fff; border-color: var(--accent); }
+  .thanks {
+    margin: 0 0 14px; padding: 16px 14px;
+    background: var(--card); border-radius: 14px;
+    font-size: 18px; font-weight: 700; text-align: center; line-height: 1.4;
+  }
+  .appnote { margin-top: 26px; color: var(--sub); font-size: 14px; }
+  .store {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 56px; margin-top: 10px; padding: 0 20px;
+    background: var(--accent); color: #fff; border-radius: 18px;
+    font-size: 17px; font-weight: 700; text-decoration: none;
+  }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
   .message { padding: 28px 4px; font-size: 17px; }
   .message p { margin: 0 0 8px; }
   .message .sub { color: var(--sub); font-size: 15px; }
@@ -141,8 +165,35 @@ function siteName(url) {
 }
 /* ---- decode: ここまで ---- */
 
-/* ★App Store の URL が決まるまで「アプリに入れる」は出さない（CLAUDE.md 2-5。Step 7 で） */
+/* ---- message: ここから（node のテストはこの間だけを取り出して使う） ---- */
+/**
+ * 「買ったものを LINEで知らせる」で渡す文面（CLAUDE.md 2-5）。
+ * 1品も買っていなければ null（＝ボタンを出さない）。
+ */
+function boughtMessage(names, checkedIndexes) {
+  const bought = [];
+  const left = [];
+  names.forEach(function (name, index) {
+    if (checkedIndexes.indexOf(index) >= 0) bought.push(name); else left.push(name);
+  });
+  if (bought.length === 0) return null;
+  if (left.length === 0) {
+    return "全部買いました！\n" + bought.map(function (n) { return "・" + n; }).join("\n");
+  }
+  return bought.length + "品買いました（まだ：" + left.join("、") + "）";
+}
+/* ---- message: ここまで ---- */
+
+/* ★App Store の URL が決まるまでボタンは出さない（CLAUDE.md 2-5。7b で入れる） */
 const APP_STORE_URL = null;
+
+/* アプリの案内は iPhone・iPad のときだけ（2-5） */
+function isApplePhone() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPod/.test(ua)) return true;
+  // iPadOS は Mac を名乗るので、触れるかどうかで見分ける
+  return /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+}
 
 /* チェックの置き場所。使えないときはメモリだけで動く（11章） */
 const store = (function () {
@@ -229,11 +280,50 @@ function render(items, key) {
   });
 
   app.innerHTML =
+    '<div id="thanks"></div>' +
     "<header><h1>買い物リスト</h1>" +
       '<span class="remaining" id="remaining">あと' + remaining() + "品</span></header>" +
     '<div class="card">' + rows + "</div>" +
+    '<div id="notify"></div>' +
     '<p class="foot">アプリがなくても、このままチェックできます。</p>' +
-    (APP_STORE_URL ? '<a class="install" href="' + APP_STORE_URL + '">アプリに入れる（無料・登録なし）</a>' : "");
+    (isApplePhone()
+      ? '<div class="appnote">このリストは「超買い物リスト」で作りました。無料・登録なし' +
+        (APP_STORE_URL ? '<br><a class="store" href="' + APP_STORE_URL + '">アプリに入れる</a>' : "") +
+        "</div>"
+      : "");
+
+  let celebrated = false;
+
+  function update() {
+    document.getElementById("remaining").textContent = "あと" + remaining() + "品";
+    const names = items.map(function (i) { return i.name; });
+    const indexes = Array.from(checked);
+    const text = boughtMessage(names, indexes);
+    const all = checked.size === items.length && items.length > 0;
+
+    // 「買ったものを LINEで知らせる」（2-5）
+    const notify = document.getElementById("notify");
+    if (text) {
+      notify.innerHTML =
+        '<button class="notify' + (all ? " big" : "") + '" type="button" id="notifyBtn">' +
+        "買ったものを LINEで知らせる</button>";
+      document.getElementById("notifyBtn").addEventListener("click", function () {
+        location.href = "https://line.me/R/share?text=" + encodeURIComponent(text);
+      });
+    } else {
+      notify.innerHTML = "";
+    }
+
+    // ねぎらい（2-5）。全部チェックしたときだけ。外したら引っ込める
+    const thanks = document.getElementById("thanks");
+    if (all) {
+      thanks.innerHTML = '<p class="thanks">全部そろいました！ありがとう！</p>';
+      if (!celebrated) { celebrated = true; confetti(); }
+    } else {
+      thanks.innerHTML = "";
+      celebrated = false;
+    }
+  }
 
   app.querySelectorAll(".row").forEach(function (row) {
     row.addEventListener("click", function () {
@@ -242,10 +332,56 @@ function render(items, key) {
       const on = checked.has(index);
       row.setAttribute("aria-checked", String(on));
       row.querySelector(".box span").textContent = on ? "✓" : "";
-      document.getElementById("remaining").textContent = "あと" + remaining() + "品";
       store.write(key, Array.from(checked));
+      update();
     });
   });
+
+  update();
+}
+
+/** 紙吹雪。1回だけ・3秒ほどで止まる。動きを減らす設定の人には出さない（2-5） */
+function confetti() {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.createElement("canvas");
+  canvas.id = "confetti";
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const colors = ["#4A5A6A", "#FFF4D6", "#8C877D", "#FFFFFF"];
+  const bits = [];
+  for (let i = 0; i < 80; i++) {
+    bits.push({
+      x: Math.random() * canvas.width,
+      y: -Math.random() * canvas.height,
+      w: 6 + Math.random() * 6,
+      h: 8 + Math.random() * 8,
+      vy: 1.5 + Math.random() * 2.5,
+      spin: Math.random() * Math.PI,
+      vs: (Math.random() - 0.5) * 0.2,
+      color: colors[i % colors.length]
+    });
+  }
+  const until = Date.now() + 3000;
+  (function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const bit of bits) {
+      bit.y += bit.vy;
+      bit.spin += bit.vs;
+      ctx.save();
+      ctx.translate(bit.x, bit.y);
+      ctx.rotate(bit.spin);
+      ctx.fillStyle = bit.color;
+      ctx.fillRect(-bit.w / 2, -bit.h / 2, bit.w, bit.h);
+      ctx.restore();
+    }
+    if (Date.now() < until) {
+      requestAnimationFrame(frame);
+    } else {
+      canvas.remove();
+    }
+  })();
 }
 
 (async function () {
