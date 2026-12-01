@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>超シンプルシリーズ｜tagc</title>
+<meta name="description" content="アカウント不要で、開いたらすぐ使えるアプリのシリーズ。超シンプル買い物リストなど。">
+<link rel="canonical" href="https://tagc.works/simple/">
+<meta property="og:title" content="超シンプルシリーズ｜tagc">
+<meta property="og:description" content="アカウント不要で、開いたらすぐ使えるアプリのシリーズ。超シンプル買い物リストなど。">
+<meta property="og:image" content="https://tagc.works/kaimono/lp/icon.png">
+<meta property="og:url" content="https://tagc.works/simple/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<!-- ★計測は入れない（kaimono のページにそろえる）。Web フォントも読まない -->
+<style>
+  :root {
+    --ground: #F6F4EF;
+    --card: #FFFFFF;
+    --ink: #2F2E2C;
+    --sub: #6B6862;
+    --navy: #4A5A6A;
+    --line: #E6E2DA;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-text-size-adjust: 100%;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  .in { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+  /* 1. ブランド */
+  .brandbar { border-bottom: 1px solid var(--line); }
+  .brandbar .in { display: flex; align-items: center; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  .brand .mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--navy); color: #fff; font-size: 13px; font-weight: 700;
+  }
+
+  /* 2. ひとこと */
+  .hero { padding: 48px 0 28px; text-align: center; }
+  .hero h1 { margin: 0 0 10px; font-size: 30px; font-weight: 700; line-height: 1.4; }
+  .hero p { margin: 0; font-size: 15px; color: var(--sub); }
+
+  /* 3. 約束 */
+  .promise { padding: 8px 0 32px; }
+  .promise ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .promise li {
+    background: var(--card); border-radius: 16px; padding: 16px 18px;
+    font-size: 15px; font-weight: 700;
+  }
+
+  /* 4. アプリの一覧（★2本目は .app を複製して足す） */
+  .apps { padding: 8px 0 24px; }
+  .apps h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; }
+  .apps .list { display: grid; gap: 16px; }
+  .app {
+    background: var(--card); border-radius: 18px; padding: 22px 20px;
+    display: grid; grid-template-columns: 72px 1fr; gap: 6px 16px; align-items: center;
+  }
+  .app .icon { width: 72px; height: 72px; border-radius: 17px; grid-row: span 2; }
+  .app .name { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .app .catch { margin: 0; font-size: 14px; color: var(--sub); }
+  .app .links {
+    grid-column: 1 / -1; margin-top: 12px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  }
+  .badge { display: inline-block; line-height: 0; }
+  .badge img { height: 48px; width: auto; }
+  .more { font-size: 15px; font-weight: 700; color: var(--navy); text-underline-offset: .25em; }
+
+  /* 5. これから */
+  .next { margin: 0; padding: 4px 0 28px; text-align: center; font-size: 15px; color: var(--sub); }
+
+  /* 6. お問い合わせ */
+  .contact { padding: 0 0 20px; text-align: center; font-size: 14px; color: var(--sub); }
+  .contact a { color: var(--ink); font-weight: 700; }
+
+  @media (min-width: 768px) {
+    .hero { padding: 80px 0 40px; }
+    .hero h1 { font-size: 40px; }
+    .hero p { font-size: 16px; }
+    .promise ul { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .promise li { padding: 20px 22px; }
+    .apps .list { grid-template-columns: repeat(2, 1fr); }
+    .badge img { height: 54px; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="brandbar"><div class="in">
+    <span class="brand"><span class="mark">超</span>超シンプルシリーズ</span>
+  </div></div>
+
+  <section class="hero"><div class="in">
+    <h1>毎日使うアプリを、<br>迷わず使える形に。</h1>
+    <p>超シンプルシリーズ</p>
+  </div></section>
+
+  <section class="promise"><div class="in">
+    <ul>
+      <li>アカウント不要。開いたら、すぐ使えます</li>
+      <li>余計な情報を出しません</li>
+      <li>使い方の説明がなくても、わかる形にします</li>
+    </ul>
+  </div></section>
+
+  <section class="apps"><div class="in">
+    <h2>アプリ</h2>
+    <div class="list">
+      <!-- ▼ アプリを増やすときは、この .app を複製して中身を書き換える -->
+      <article class="app">
+        <img class="icon" src="../kaimono/lp/icon.png" alt="超シンプル買い物リストのアイコン" width="72" height="72">
+        <p class="name">超シンプル買い物リスト</p>
+        <p class="catch">もう、買い忘れない。</p>
+        <div class="links">
+          <a class="badge" href="https://apps.apple.com/app/id6840890017"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="131" height="48"></a>
+          <a class="more" href="../kaimono/">くわしく見る</a>
+        </div>
+      </article>
+    </div>
+  </div></section>
+
+  <div class="in"><p class="next">これから、ほかのアプリも増やしていきます。</p></div>
+
+  <section class="contact"><div class="in">
+    お問い合わせ　<a href="mailto:hey@tagc.works">hey@tagc.works</a>
+  </div></section>
+
+</main>
+<!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
+<footer class="tagc-footer">
+<style>
+/* 各ページの footer{} ルールに巻き込まれないよう、背景と色は明示的に打ち消す。
+   薄くするのは内側だけ。外側に opacity をかけると背景ごと薄くなって濁る */
+.tagc-footer{margin:44px 0 0;padding:0;border:0;background:none;color:inherit;
+  font-family:inherit;font-weight:400;font-size:12px;line-height:2;
+  letter-spacing:0;text-align:center}
+.tagc-footer .in{padding:20px 16px 28px}
+.tagc-footer a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tagc-footer .s{display:inline-block;width:.9em}
+</style>
+<div class="in">© 2026 <a href="https://tagc.works/">tagc.works</a><span class="s"> </span>生活の困りごとを楽しく解決したい</div>
+</footer>
+<!-- FOOTER:END -->
+</body>
+</html>
