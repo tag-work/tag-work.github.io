@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>使い方｜超シンプル買い物リスト</title>
+<meta name="description" content="画面の下に買うものを書いて、Enter で入ります。「LINEで送る」でリストとリンクを家族に送れて、家族は届いたリンクを開けばそのままチェックできます。">
+<link rel="canonical" href="https://tagc.works/kaimono/guide/">
+<style>
+  :root { --ground:#F6F4EF; --card:#FFFFFF; --ink:#2F2E2C; --sub:#5C5953; --accent:#4A5A6A; --stroke:#8C877D; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 16px; line-height: 1.9; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 16px; margin: 0; }
+  a { color: var(--accent); }
+  .back { display: inline-block; margin-bottom: 20px; color: var(--accent); text-decoration: none; font-size: 14px; }
+  .step { padding: 32px 0; border-top: 1px solid #E4E0D6; }
+  .step:first-of-type { border-top: 0; }
+  .step .text { color: var(--sub); }
+  .step .shot { display: block; width: 300px; max-width: 100%; height: auto; margin: 22px auto 0; }
+  .help { margin-top: 24px; padding: 20px 22px; background: var(--card); border-radius: 14px; }
+  @media (min-width: 760px) {
+    .step { display: flex; align-items: center; gap: 48px; }
+    .step .words { flex: 1 1 50%; }
+    .step .shot { flex: 0 0 300px; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">‹ 超シンプル買い物リスト</a>
+  <h1>使い方</h1>
+
+  <section class="step">
+    <div class="words">
+      <h2>1. 書く</h2>
+      <p class="text">画面の下に買うものを書いて、Enter で入ります。何行かまとめて貼り付けると、1品ずつに分かれます。</p>
+    </div>
+    <img class="shot" src="./img/1-write.png" alt="画面の下の入力欄に買うものを書いているところ" width="300" height="596" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>2. チェックする</h2>
+      <p class="text">買ったら行のどこかを押します。少しすると「今日買ったもの」に移ります。間違えたら、上に出る「元に戻す」で戻せます。</p>
+    </div>
+    <img class="shot" src="./img/2-check.png" alt="買った品が「今日買ったもの」に移り、上に「元に戻す」が出ている画面" width="300" height="596" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>3. 家族に送る</h2>
+      <p class="text">右上の「LINEで送る」を押すと、リストとリンクが LINE で送れます。送る品は、チェックを外して減らせます。</p>
+    </div>
+    <img class="shot" src="./img/3-send.png" alt="LINEで送る画面" width="300" height="599" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>4. 届いたリンクを開く</h2>
+      <p class="text">家族は、届いたリンクを開けばそのままチェックできます。アプリは要りません。iPhone でも Android でも使えます。</p>
+    </div>
+    <img class="shot" src="./img/4-open.png" alt="家族がブラウザで開いた買い物リスト" width="300" height="631" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>5. 買ったものが届く</h2>
+      <p class="text">家族が「買ったものを LINEで知らせる」を押すと、あなたに LINE が届きます。そのリンクを開いてボタンを押すと、あなたのリストでも買ったことになります。</p>
+    </div>
+    <img class="shot" src="./img/5-report.png" alt="買ってくれたものが届いた画面" width="300" height="597" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>6. 前に買ったもの</h2>
+      <p class="text">右下の「前に買ったもの」か、画面を左へスワイプすると開きます。いつもの品をまとめて入れられます。そろそろ買う時期の品もわかります。</p>
+    </div>
+    <img class="shot" src="./img/6-history.png" alt="前に買ったものの画面" width="300" height="597" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>7. ウィジェット</h2>
+      <p class="text">ホーム画面にウィジェットを置くと、アプリを開かずに、品を押すだけでチェックできます。</p>
+    </div>
+    <img class="shot" src="./img/7-widget.png" alt="ホーム画面のウィジェット" width="300" height="597" loading="lazy">
+  </section>
+
+  <section class="step">
+    <div class="words">
+      <h2>8. 並び替え</h2>
+      <p class="text">行を長押しすると持ち上がります。そのまま上下に動かして離すと、並びが変わります。</p>
+    </div>
+  </section>
+
+  <p class="help">困ったときは <a href="mailto:hey@tagc.works">hey@tagc.works</a></p>
+</div>
+<!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
+<footer class="tagc-footer">
+<style>
+/* 各ページの footer{} ルールに巻き込まれないよう、背景と色は明示的に打ち消す。
+   薄くするのは内側だけ。外側に opacity をかけると背景ごと薄くなって濁る */
+.tagc-footer{margin:44px 0 0;padding:0;border:0;background:none;color:inherit;
+  font-family:inherit;font-weight:400;font-size:12px;line-height:2;
+  letter-spacing:0;text-align:center}
+.tagc-footer .in{padding:20px 16px 28px}
+.tagc-footer a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tagc-footer .s{display:inline-block;width:.9em}
+</style>
+<div class="in">© 2026 <a href="https://tagc.works/">tagc.works</a><span class="s"> </span>生活の困りごとを楽しく解決したい</div>
+</footer>
+<!-- FOOTER:END -->
+</body>
+</html>
