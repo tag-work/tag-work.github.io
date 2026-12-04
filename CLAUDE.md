@@ -39,6 +39,13 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   **★3アプリの `for-parents/` には要りません**（2026-09-06 に確かめました）── あちらは `replace-footer` で
   **帯そのものが無く**、44px は「帯の下の空白」になりません。**★前はここを「対象ページには書くこと」と
   広く書いていて、誤りでした**（CC が気づいて報告 ── ★指示より実物のほうが正しかった例）
+- `tools/series.json` ／ `tools/build_series.py` — **超シンプルシリーズの帯**（2026-12-05）。
+  各LPのフッターのすぐ上の `<!-- SERIES:START -->` 〜 `<!-- SERIES:END -->` に差し込む（作りは build_footer.py と同じ。冪等・`--check` あり）。
+  対象は `kaimono/index.html` と `mochimono/index.html`。**`simple/` には入れない**（ページ自体がシリーズの紹介）。
+  帯には `released: true` のアプリのうち**そのページ自身以外**を並べる。0件なら1行とシリーズへのリンクだけ。
+  **アプリを公開したら `released` を true にして流し直す**（アイコンか LP が無いとエラーで止まる。mochimono のアイコンは `mochimono/lp/icon.png`）。
+  kaimono のブラウザ版（`html.is-list`）では帯を隠す。帯のクラスは `ts-` で始める（kaimono の `.name` などとぶつけない）。
+  シリーズの言葉（2026-12-05 田口さん決定）：見出し「よく使うアプリから、いらないものを引きました。」／約束「登録しない・迷わない・邪魔されない」。**「広告なし」とは書かない**
 - **★★push は `tag-work` アカウントで**（2026-09-06 に踏みました）── `gh` のアクティブアカウントが
   `tagc-unlog` になっていると、**`tag-work/tag-work.github.io` への書き込みで 403** になります。
   `gh auth switch` で `tag-work` に切り替えてから push し、**終わったら元に戻すこと**。
@@ -120,6 +127,7 @@ python3 hannya/tools/build_pages.py
   「もうすぐ公開」を出したくなったら、まずチップと非リンクカードのスタイルを設計するところから
 - `desc` は1〜2行。**何のために作ったか、誰の何が楽になるか**を書く
 - 追加したら `sitemap.xml` にもURLを足す
+- **超シンプルシリーズのアプリなら、`tools/series.json` にも1件足し**（公開したら `released: true`）、`simple/index.html` の `.app` も1つ増やして、`build_series.py` を流す
 
 ## ストアのバッジ
 
