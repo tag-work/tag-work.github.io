@@ -57,6 +57,8 @@ TARGETS = [
     ("tag-work.github.io/kaimono/privacy.html",      "append"),
     ("tag-work.github.io/kaimono/terms.html",        "append"),
     ("tag-work.github.io/kaimono/guide/index.html",  "append"),
+    ("tag-work.github.io/mochimono/index.html",      "append"),
+    ("tag-work.github.io/mochimono/privacy.html",    "append"),
     ("tag-work.github.io/simple/index.html",         "append"),
     ("tag-work.github.io/index.html",                "append"),
 ]
