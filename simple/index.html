@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>超シンプルシリーズ｜tagc</title>
-<meta name="description" content="アカウント不要で、開いたらすぐ使えるアプリのシリーズ。超シンプル買い物リストなど。">
+<meta name="description" content="よく使うアプリから、いらないものを引いたアプリのシリーズ。アカウント不要で、開いたらすぐ使えます。超シンプル買い物リストなど。">
 <link rel="canonical" href="https://tagc.works/simple/">
 <meta property="og:title" content="超シンプルシリーズ｜tagc">
-<meta property="og:description" content="アカウント不要で、開いたらすぐ使えるアプリのシリーズ。超シンプル買い物リストなど。">
+<meta property="og:description" content="よく使うアプリから、いらないものを引いたアプリのシリーズ。アカウント不要で、開いたらすぐ使えます。超シンプル買い物リストなど。">
 <meta property="og:image" content="https://tagc.works/kaimono/lp/icon.png">
 <meta property="og:url" content="https://tagc.works/simple/">
 <meta property="og:type" content="website">
@@ -49,8 +49,10 @@
 
   /* 2. ひとこと */
   .hero { padding: 48px 0 28px; text-align: center; }
-  .hero h1 { margin: 0 0 10px; font-size: 30px; font-weight: 700; line-height: 1.4; }
+  .hero h1 { margin: 0 0 10px; font-size: 26px; font-weight: 700; line-height: 1.4; }
   .hero p { margin: 0; font-size: 15px; color: var(--sub); }
+  /* ★見出しは 390px 幅で「いらないものを引きました。」が1行に収まる 26px（30px だと「た。」が落ちる） */
+  .hero p.body { max-width: 34em; margin: 18px auto 0; text-align: left; }
 
   /* 3. 約束 */
   .promise { padding: 8px 0 32px; }
@@ -59,6 +61,9 @@
     background: var(--card); border-radius: 16px; padding: 16px 18px;
     font-size: 15px; font-weight: 700;
   }
+  /* 太字の短い語＋説明の2段 */
+  .promise li b { display: block; font-size: 17px; }
+  .promise li span { display: block; font-weight: 400; color: var(--sub); }
 
   /* 4. アプリの一覧（★2本目は .app を複製して足す） */
   .apps { padding: 8px 0 24px; }
@@ -71,6 +76,8 @@
   .app .icon { width: 72px; height: 72px; border-radius: 17px; grid-row: span 2; }
   .app .name { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.5; }
   .app .catch { margin: 0; font-size: 14px; color: var(--sub); }
+  /* 困りごと（小さく）→ 解決（本文）の2行。本文は横幅いっぱい */
+  .app .solve { grid-column: 1 / -1; margin: 8px 0 0; font-size: 15px; }
   .app .links {
     grid-column: 1 / -1; margin-top: 12px;
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
@@ -105,15 +112,15 @@
   </div></div>
 
   <section class="hero"><div class="in">
-    <h1>毎日使うアプリを、<br>迷わず使える形に。</h1>
-    <p>超シンプルシリーズ</p>
+    <h1>よく使うアプリから、<br>いらないものを引きました。</h1>
+    <p class="body">買い物リストも、持ち物リストも、探せばいくらでもあります。でも、まず登録を求められたり、どこを押せばいいか迷ったり、使っている途中に広告が割り込んだり。超シンプルシリーズは、そういうひっかかりをひとつずつ引いて、超シンプルにしました。説明を読まなくても、だれでも今日から使えます。</p>
   </div></section>
 
   <section class="promise"><div class="in">
     <ul>
-      <li>アカウント不要。開いたら、すぐ使えます</li>
-      <li>余計な情報を出しません</li>
-      <li>使い方の説明がなくても、わかる形にします</li>
+      <li><b>登録しない</b><span>アカウント不要。開いたら、すぐ使えます</span></li>
+      <li><b>迷わない</b><span>説明を読まなくても、使えます</span></li>
+      <li><b>邪魔されない</b><span>使っている途中に、広告が割り込みません</span></li>
     </ul>
   </div></section>
 
@@ -124,7 +131,8 @@
       <article class="app">
         <img class="icon" src="../kaimono/lp/icon.png" alt="超シンプル買い物リストのアイコン" width="72" height="72">
         <p class="name">超シンプル買い物リスト</p>
-        <p class="catch">もう、買い忘れない。</p>
+        <p class="catch">頼んだもの、買ってきてくれた？</p>
+        <p class="solve">LINEで送るだけ。家族はアプリなしでチェックでき、買ったものがあなたのリストに戻ります。</p>
         <div class="links">
           <a class="badge" href="https://apps.apple.com/app/id6840890017"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="131" height="48"></a>
           <a class="more" href="../kaimono/">くわしく見る</a>

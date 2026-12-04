@@ -1,0 +1,18 @@
+[
+  {
+    "id": "kaimono",
+    "name": "超シンプル買い物リスト",
+    "catch": "頼んだもの、LINEで送るだけ",
+    "icon": "kaimono/lp/icon.png",
+    "lp": "kaimono/",
+    "released": true
+  },
+  {
+    "id": "mochimono",
+    "name": "超シンプル持ち物リスト",
+    "catch": "お便りを撮るだけで、持ち物リスト",
+    "icon": "mochimono/lp/icon.png",
+    "lp": "mochimono/",
+    "released": false
+  }
+]
