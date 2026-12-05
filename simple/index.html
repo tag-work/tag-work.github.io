@@ -59,6 +59,8 @@
   .hero p { margin: 0; font-size: 15px; color: var(--sub); }
   /* 本文は左ぞろえ・34em まで（中央ぞろえだと最後の数文字だけが1行に残る） */
   .hero p.body { max-width: 34em; margin: 18px auto 0; text-align: left; }
+  /* ことばの途中で折り返させない（auto-phrase は Safari で効かないので span で包む） */
+  .hero .nw { white-space: nowrap; }
 
   /* 3. 約束 */
   .promise { padding: 8px 0 32px; }
@@ -122,7 +124,7 @@
   <section class="hero"><div class="in">
     <h1>超シンプル<span class="series">シリーズ</span></h1>
     <p class="lead">よく使うアプリから、<br>いらないものを引きました。</p>
-    <p class="body">アプリはたくさんあるのに、いらない登録を求められたり、邪魔なところに広告が出たり、なんだか使いにくかったり。超シンプルシリーズは、そういういらないものを引いて、超シンプルにしました。</p>
+    <p class="body">アプリはたくさんあるのに、いらない登録を求められたり、邪魔なところに広告が出たり、なんだか使いにくかったり。超シンプルシリーズは、<span class="nw">そういう</span>いらないものを引いて、超シンプルにしました。</p>
   </div></section>
 
   <section class="promise"><div class="in">
