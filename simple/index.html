@@ -49,9 +49,15 @@
 
   /* 2. ひとこと */
   .hero { padding: 48px 0 28px; text-align: center; }
-  .hero h1 { margin: 0 0 10px; font-size: 26px; font-weight: 700; line-height: 1.4; }
+  /* ★主役は「超シンプル」（2026-12-05）。375〜430 の幅で1行に収まる大きさ。折り返させない */
+  .hero h1 {
+    margin: 0; font-size: clamp(56px, 17.5vw, 72px); font-weight: 700; line-height: 1.15;
+    letter-spacing: -.03em; color: var(--navy); white-space: nowrap;
+  }
+  .hero h1 .series { display: block; margin-top: 6px; font-size: 15px; letter-spacing: .3em; padding-left: .3em; color: var(--sub); }
+  .hero p.lead { margin: 24px 0 0; font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--ink); }
   .hero p { margin: 0; font-size: 15px; color: var(--sub); }
-  /* ★見出しは 390px 幅で「いらないものを引きました。」が1行に収まる 26px（30px だと「た。」が落ちる） */
+  /* 本文は左ぞろえ・34em まで（中央ぞろえだと最後の数文字だけが1行に残る） */
   .hero p.body { max-width: 34em; margin: 18px auto 0; text-align: left; }
 
   /* 3. 約束 */
@@ -95,7 +101,9 @@
 
   @media (min-width: 768px) {
     .hero { padding: 80px 0 40px; }
-    .hero h1 { font-size: 40px; }
+    .hero h1 { font-size: 112px; }
+    .hero h1 .series { font-size: 17px; margin-top: 8px; }
+    .hero p.lead { font-size: 32px; }
     .hero p { font-size: 16px; }
     .promise ul { grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .promise li { padding: 20px 22px; }
@@ -112,8 +120,9 @@
   </div></div>
 
   <section class="hero"><div class="in">
-    <h1>よく使うアプリから、<br>いらないものを引きました。</h1>
-    <p class="body">買い物リストも、持ち物リストも、探せばいくらでもあります。でも、まず登録を求められたり、どこを押せばいいか迷ったり、使っている途中に広告が割り込んだり。超シンプルシリーズは、そういうひっかかりをひとつずつ引いて、超シンプルにしました。説明を読まなくても、だれでも今日から使えます。</p>
+    <h1>超シンプル<span class="series">シリーズ</span></h1>
+    <p class="lead">よく使うアプリから、<br>いらないものを引きました。</p>
+    <p class="body">アプリはたくさんあるのに、いらない登録を求められたり、邪魔なところに広告が出たり、なんだか使いにくかったり。超シンプルシリーズは、そういういらないものを引いて、超シンプルにしました。</p>
   </div></section>
 
   <section class="promise"><div class="in">
