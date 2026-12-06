@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>超持ち物リスト｜お便りを撮るだけで、持ち物リストに</title>
-<meta name="description" content="お便りや案内を撮るだけで、持ち物がリストになります。期日の前にお知らせ、家族には文字で送れます。無料・アカウント不要。">
+<meta name="description" content="お便りや案内を撮るだけで、持ち物がリストになります。予定の日の前にお知らせ、家族には文字で送れます。無料・アカウント不要。">
 <link rel="canonical" href="https://tagc.works/mochimono/">
+<link rel="icon" href="./lp/icon.png">
 <!-- ★App Store に出たら、ここに <meta name="apple-itunes-app" content="app-id=…"> を足す -->
 <meta property="og:title" content="超持ち物リスト">
 <meta property="og:description" content="お便りや案内を撮るだけで、持ち物がリストになります。">
@@ -150,12 +151,8 @@
     #lp .last { padding: 10px 0 56px; }
   }
 
-  /* ★mochimono だけ：画面の絵がまだ無いので、PC でも 01〜05 は中央ぞろえの1カラム（絵を置いたら消す） */
-  @media (min-width: 768px) {
-    #lp .feature { padding: 40px 0; text-align: center; }
-    #lp .feature .in { display: block; }
-    #lp .feature p.text { margin-left: auto; }
-  }
+  /* ★mochimono だけ：ファーストビューの下に画面の絵を1枚（kaimono は 01 の絵と同じになるので置いていない） */
+  #lp .hero .shot { margin: 28px auto 0; }
 </style>
 </head>
 <body>
@@ -168,7 +165,7 @@
 
   <section class="hero"><div class="in">
     <div class="copy">
-      <!-- ★アイコンが決まったら（Q4）、ここに <img class="appicon" src="./lp/icon.png" …> を置く -->
+      <img class="appicon" src="./lp/icon.png" alt="超持ち物リストのアイコン" width="88" height="88">
       <p class="appname">超持ち物リスト</p>
       <h1>撮るだけで、<br>持ち物リスト。</h1>
       <p class="lead">お便りや案内を撮るだけで、持ち物がリストになります。</p>
@@ -179,6 +176,7 @@
         <li>無料</li>
         <li>アカウント不要</li>
       </ul>
+      <img class="shot" src="./lp/01-ensoku-list.jpg" alt="遠足の持ち物リストの画面" width="300" height="599">
     </div>
   </div></section>
 
@@ -188,14 +186,16 @@
       <h2>撮る・開く・貼るで、<br>読み取る</h2>
       <p class="text">お便りをカメラで撮るか、PDF や画像を開くだけ。メールの文字は貼り付けで読めます。PDF のリンクは URL を貼るだけ。</p>
     </div>
+    <div class="pic"><img class="shot" src="./lp/07-ensoku-confirm.jpg" alt="お便りから読み取った持ち物を確かめる画面" width="300" height="599"></div>
   </div></section>
 
   <section class="feature flip"><div class="in">
     <div class="words">
       <p class="num">02</p>
-      <h2>期日の前に<br>お知らせ</h2>
-      <p class="text">お便りの日付から「いつまで」を入れます。お知らせは、1週間前・3日前・前の日・当日の朝から選べます。</p>
+      <h2>予定の日の前に<br>お知らせ</h2>
+      <p class="text">お便りの日付から予定の日を入れます。お知らせは、1週間前・3日前・前の日・当日の朝から選べます。</p>
     </div>
+    <div class="pic"><img class="shot" src="./lp/04-notify-timings.jpg" alt="お知らせのタイミングを選ぶ画面" width="300" height="599"></div>
   </div></section>
 
   <section class="feature"><div class="in">
@@ -204,22 +204,25 @@
       <h2>家族に<br>文字で送れる</h2>
       <p class="text">まだそろっていない物だけを、LINE やメッセージで送れます。受け取る家族にアプリはいりません。</p>
     </div>
+    <div class="pic"><img class="shot" src="./lp/03-send.jpg" alt="家族に送る文を確かめる画面" width="300" height="599"></div>
   </div></section>
 
   <section class="feature flip"><div class="in">
     <div class="words">
       <p class="num">04</p>
-      <h2>きょうだいの分も<br>すぐ作れる</h2>
-      <p class="text">同じお便りから、名前だけ違うリストをもう1つ作れます。</p>
+      <h2>きょうだいの分も<br>ひと目で</h2>
+      <p class="text">名前ごとにリストを分けて、チェックも別々に。</p>
     </div>
+    <div class="pic"><img class="shot" src="./lp/05-siblings.jpg" alt="きょうだいごとのリストが並んだ一覧の画面" width="300" height="599"></div>
   </div></section>
 
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">05</p>
-      <h2>買うものは<br>超買い物リストへ</h2>
+      <h2>買う物は<br>超買い物リストへ</h2>
       <p class="text">家に無い物は、同じシリーズの「超買い物リスト」へそのまま送れます。</p>
     </div>
+    <div class="pic"><img class="shot" src="./lp/08-to-shop.jpg" alt="物を横にずらして買い物リストへ送る画面" width="300" height="599"></div>
   </div></section>
 
   <section class="faq"><div class="in">
@@ -231,7 +234,7 @@
       </div>
       <div class="qa">
         <dt>Q. お知らせが来ません</dt>
-        <dd>iPhone の設定アプリで「超持ち物リスト」の通知がオンになっているかと、リストに「いつまで」（期日）が入っているかを確かめてください。期日の無いリストには、お知らせは来ません。</dd>
+        <dd>iPhone の設定アプリで「超持ち物リスト」の通知がオンになっているかと、リストに予定の日が入っているかを確かめてください。予定の日の無いリストには、お知らせは来ません。</dd>
       </div>
       <div class="qa">
         <dt>Q. 撮ったお便りやリストは、どこに保存されますか？</dt>
