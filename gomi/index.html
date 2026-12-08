@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<!-- ★#d= が無いと中身が無いページなので、検索に出さない（sitemap.xml にも入れない） -->
-<meta name="robots" content="noindex">
-<title>ゴミの日｜超ゴミの日</title>
-<!-- LINE などに貼ったときの見え方。★画像（og:image）はアイコンが決まるまで入れない -->
+<!-- ★#d= で開かれたときは、紹介のページ（#lp）を出さずにゴミの日を出す（kaimono と同じ）。
+     # のあとはサーバーに届かないので、ここでいちばん先に印を付けてちらつきを防ぐ -->
+<script>if (/^#d=/.test(location.hash)) document.documentElement.classList.add("is-list");</script>
+<!-- ★#d= が無いときは紹介のページ（App Store のサポート URL を兼ねる）なので、検索に出す（kaimono と同じ。sitemap.xml にも入れる）。
+     <title> と description は紹介のページ向け。★「無料」「広告なし」「値段」は書かない -->
+<title>超ゴミの日｜郵便番号を入れるだけで、ゴミの日がわかる</title>
+<meta name="description" content="郵便番号を入れるだけで、お住まいの地区のゴミの日がわかります。前日の夜8時にお知らせします。アカウント不要。">
+<link rel="canonical" href="https://tagc.works/gomi/">
+<!-- ★App Store に出たら：<meta name="apple-itunes-app" content="app-id=6844425080"> -->
+<!-- LINE などに貼ったときの見え方（届いたリンクを開く家族向けのまま。kaimono と同じ）。★画像（og:image）はアイコンが決まるまで入れない -->
 <meta property="og:title" content="超ゴミの日">
 <meta property="og:description" content="届いたゴミの日を開くと、次のゴミの日がわかります。アプリは入れなくても見られます。">
 <!--
@@ -137,9 +143,147 @@
   /* 読めないとき */
   .error { padding-top: 48px; }
   .error p { margin: 0 4px; font-size: 1.059rem; line-height: 1.7; }
+
+  /* ===== 紹介のページ（#d= が無いとき）=====================
+     ★kaimono/index.html の #lp と同じ作り。見た目はぜんぶ `#lp` の下に閉じ込める
+     （ゴミの日のページの .wrap / .hero / .store などとぶつけないため。ファーストビューは .hero ではなく .fv） */
+  html.is-list #lp { display: none; }
+
+  #lp {
+    --lp-navy: #4A5A6A;
+    --lp-sub: #6B6862;
+    --lp-line: #E6E2DA;
+    line-height: 1.8;
+    overflow-wrap: normal;
+  }
+  #lp .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  #lp .narrow { max-width: 760px; }
+
+  /* 上のブランド */
+  #lp .brandbar { border-bottom: 1px solid var(--lp-line); }
+  #lp .brandbar .in {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding-top: 14px; padding-bottom: 14px;
+  }
+  #lp .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  #lp .brand .mark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--lp-navy); color: #fff; font-size: 13px; font-weight: 700;
+  }
+  #lp .site { display: none; font-size: 13px; color: var(--lp-sub); }
+
+  /* ファーストビュー */
+  #lp .fv { padding: 44px 0 18px; text-align: center; }
+  #lp h1 { margin: 0 0 16px; font-size: 38px; font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
+  #lp .lead { margin: 0 auto 8px; max-width: 30em; font-size: 15px; color: var(--lp-sub); }
+
+  /* できること */
+  #lp .can { padding: 26px 0 10px; }
+  #lp .can h2 { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
+  #lp .can ul { list-style: none; margin: 0; padding: 0; }
+  #lp .can li {
+    position: relative; padding: 14px 0 14px 22px;
+    border-top: 1px solid var(--lp-line); font-size: 16px;
+  }
+  #lp .can li:last-child { border-bottom: 1px solid var(--lp-line); }
+  #lp .can li::before {
+    content: ""; position: absolute; left: 4px; top: calc(14px + .9em - 4px);
+    width: 8px; height: 8px; border-radius: 50%; background: var(--lp-navy);
+  }
+
+  /* よくある質問 */
+  #lp .faq { padding: 30px 0 10px; }
+  #lp .faq h2 { margin: 0 0 18px; font-size: 21px; font-weight: 700; }
+  #lp .faq dl { margin: 0; }
+  #lp .faq dt { font-size: 16px; font-weight: 700; margin: 0; }
+  #lp .faq dd { margin: 6px 0 0; font-size: 15px; color: var(--lp-sub); }
+  #lp .faq .qa { padding: 18px 0; border-top: 1px solid var(--lp-line); }
+  #lp .faq .qa:first-child { border-top: 0; }
+
+  /* 困ったときは */
+  #lp .support { padding: 20px 0 34px; }
+  #lp .support .lpbox { background: var(--card); border-radius: 18px; padding: 22px 20px; }
+  #lp .support h2 { margin: 0 0 10px; font-size: 18px; font-weight: 700; }
+  #lp .support p { margin: 0; font-size: 15px; color: var(--lp-sub); }
+  #lp .support a { color: var(--ink); font-weight: 700; }
+
+  #lp .policy { margin: 0; padding: 0 20px 10px; text-align: center; font-size: 13px; }
+  #lp .policy a { color: var(--lp-sub); }
+  #lp .policy .sep { display: inline-block; width: 1.4em; }
+
+  @media (min-width: 768px) {
+    #lp .site { display: inline; }
+    #lp .fv { padding: 72px 0 40px; }
+    #lp h1 { font-size: 64px; }
+    #lp .lead { font-size: 16px; max-width: 640px; }
+    #lp .can { padding: 40px 0 20px; }
+    #lp .can h2, #lp .faq h2 { font-size: 28px; }
+    #lp .can li { font-size: 17px; }
+    #lp .faq { padding: 48px 0 20px; }
+    #lp .support { padding: 20px 0 56px; }
+  }
 </style>
 </head>
 <body>
+
+<!-- 紹介のページ（#d= が無いとき）。App Store のサポート URL を兼ねる -->
+<main id="lp">
+
+  <div class="brandbar"><div class="in">
+    <span class="brand"><span class="mark">超</span>超シンプルシリーズ</span>
+    <span class="site">tagc.works</span>
+  </div></div>
+
+  <section class="fv"><div class="in">
+    <h1>超ゴミの日</h1>
+    <p class="lead">郵便番号を入れるだけで、お住まいの地区のゴミの日がわかります。前日の夜8時にお知らせします。</p>
+    <!-- ★App Store に出たら、ここにバッジ（kaimono と同じ。CLAUDE.md「ストアのバッジ」。まだ出ていないうちはバッジを置かない）
+    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6844425080"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+    -->
+  </div></section>
+
+  <section class="can"><div class="in narrow">
+    <h2>できること</h2>
+    <ul>
+      <li>郵便番号から、お住まいの地区のゴミの日がわかります（渋谷区など、収録した地域）</li>
+      <li>ほかの地域は、カレンダーや看板を撮って、写真を見ながら曜日を選ぶだけです</li>
+      <li>ゴミの日の前日の夜8時にお知らせします（朝7時も選べます）</li>
+      <li>月のカレンダーで、年末年始のお休みや月1回のゴミの日もわかります</li>
+      <li>家族にはリンクで送れます（アプリがなくても見られます）</li>
+    </ul>
+  </div></section>
+
+  <section class="faq"><div class="in narrow">
+    <h2>よくある質問</h2>
+    <dl>
+      <div class="qa">
+        <dt>Q. お知らせが来ません</dt>
+        <dd>設定アプリの「通知」で超ゴミの日が許可されているかと、アプリのメニューの「ゴミの日の前日 夜8時に知らせる」がオンになっているかを確かめてください。集中モードのあいだは、届かないことがあります。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. 自分の地区が出てきません</dt>
+        <dd>郵便番号から、市区町村までは出ます。カレンダーや看板を撮って、写真を見ながら曜日を選べば、1分で終わります。</dd>
+      </div>
+      <div class="qa">
+        <dt>Q. データはどこに保存されますか？</dt>
+        <dd>この iPhone の中だけです。郵便番号・地区・撮った写真は、外に送りません。</dd>
+      </div>
+    </dl>
+  </div></section>
+
+  <section class="support"><div class="in narrow">
+    <div class="lpbox">
+      <h2>困ったときは</h2>
+      <p>うまく動かないときや、わからないことがあるときは、メールでお知らせください。<br>
+      <a href="mailto:hey@tagc.works">hey@tagc.works</a><br>
+      アプリのメニューの「お問い合わせ」からもメールを送れます。</p>
+    </div>
+  </div></section>
+
+  <p class="policy"><a href="./privacy.html">プライバシーポリシー</a><span class="sep"> </span><a href="./terms.html">利用規約</a></p>
+
+</main>
 
 <main class="wrap" id="app" hidden>
   <p class="area" id="area"></p>
@@ -536,6 +680,15 @@ var GomiCore = (function () {
   }
 
   async function load() {
+    // #d= が無ければ紹介のページ（kaimono と同じ）。#d= はあるが読めないときは「リンクが読めませんでした…」
+    var hasLink = (location.hash || "").indexOf("#d=") === 0;
+    document.documentElement.classList.toggle("is-list", hasLink);
+    if (!hasLink) {
+      current = null;
+      document.getElementById("app").hidden = true;
+      document.getElementById("error").hidden = true;
+      return;
+    }
     var fragment = fragmentFromHash();
     if (!fragment) return showError();
     var payload = await GomiCore.decode(fragment);
