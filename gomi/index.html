@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<!-- ★#d= が無いと中身が無いページなので、検索に出さない（sitemap.xml にも入れない） -->
+<meta name="robots" content="noindex">
+<title>ゴミの日｜超ゴミの日</title>
+<!-- LINE などに貼ったときの見え方。★画像（og:image）はアイコンが決まるまで入れない -->
+<meta property="og:title" content="超ゴミの日">
+<meta property="og:description" content="届いたゴミの日を開くと、次のゴミの日がわかります。アプリは入れなくても見られます。">
+<!--
+  超ゴミの日のブラウザ版（Gomi/CLAUDE.md 決めごと11）。
+  家族に送るリンク https://tagc.works/gomi/?openExternalBrowser=1#d=… を開いた人が、次のゴミの日を見るページ。
+
+  ★#d= の中身（地域名・ルール）はどこにも送らない。
+    # のあとはサーバーに届かない。このページは GA・AdSense のタグを入れていない。外部の JS・フォントも読まない。
+  ★? のパラメータ（openExternalBrowser=1 など）は無視して、# だけを読む。
+  ★計算は GomiCore（Schedule・NextPickup・HomeSummary・ShareCode）を写したもの。
+    答え合わせ：Gomi/Tools/web_answers/（export.sh で GomiCore の答えを書き出し、check.mjs でこのページの JS と突き合わせる）。
+    GomiCore を直したら、ここも直して check.mjs を流すこと。
+-->
+<style>
+  :root {
+    --ground: #F6F4EF;
+    --card: #FFFFFF;
+    --ink: #2F2E2C;
+    --sub: #5C5953;
+    --accent: #4A5A6A;
+    --memo: #EEEBE4;
+    --rule: rgba(140, 135, 125, 0.25);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* ★文字の大きさは端末の設定に合わせる。
+     iPhone の Safari は「-apple-system-body」で文字サイズの設定（Dynamic Type）に追従する。
+     ほかのブラウザはこの指定を読み飛ばし、ブラウザの文字サイズ × 17/16 になる。
+     以下の大きさはすべて rem（1rem = 標準で 17px） */
+  html {
+    font-size: 106.25%;
+    font: -apple-system-body;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .wrap {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) 20px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  [hidden] { display: none !important; }
+
+  /* 1 地域名（16px） */
+  .area { margin: 4px 4px 0; font-size: 0.941rem; color: var(--sub); }
+
+  /* 2 主役のカード：日付と締め切り（17px）、種類（44px）、中身1行（15px） */
+  .hero {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hero .line { margin: 0; font-size: 1rem; color: var(--sub); }
+  /* 一部だけ朝7:30の町（"dp":1）。締め切りの下に小さく（15px） */
+  .hero .early { margin: 0; font-size: 0.882rem; color: var(--sub); }
+  /* ★文字を大きくしたときに「可燃ご／み」と途中で折れないよう、主役の名前だけ画面の幅で頭打ちにする（4文字が1行に入る大きさ） */
+  .hero .name { margin: 0; font-size: min(2.588rem, 15vw); font-weight: 700; line-height: 1.25; }
+  .hero .contents { margin: 0; font-size: 0.882rem; color: var(--sub); }
+  .hero .message { margin: 0; font-size: 1.176rem; font-weight: 700; }
+  .hero .message.blank { color: var(--sub); }
+
+  /* 3 ゴミの日の一覧：日付（16px）、種類（18px） */
+  .upcoming { list-style: none; margin: 0; padding: 0; }
+  .upcoming li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 2px;
+    min-height: 48px;
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .upcoming .date { min-width: 5.65rem; font-size: 0.941rem; color: var(--sub); }
+  /* 1行でも折れたら全部2段（JS の stackIfAnyWraps が付ける） */
+  .upcoming.stacked li { flex-direction: column; align-items: flex-start; }
+  .upcoming .what { font-size: 1.059rem; font-weight: 500; }
+
+  /* 4 次の月1回のゴミの日：見出し（15px）、日付（18px）。月1回のゴミが2つあれば2行 */
+  #monthly { display: flex; flex-direction: column; gap: 12px; }
+  .monthly {
+    background: var(--memo);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 4px;
+  }
+  .monthly .label { font-size: 0.882rem; color: var(--sub); }
+  .monthly .date { font-size: 1.059rem; font-weight: 700; }
+
+  /* 5 アプリへ（17px）、その下に小さく App Store（15px） */
+  .to-app { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .app-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 20px;
+    border-radius: 28px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+  .app-button:active { opacity: 0.85; }
+  .store { margin: 0; font-size: 0.882rem; color: var(--sub); }
+
+  /* 読めないとき */
+  .error { padding-top: 48px; }
+  .error p { margin: 0 4px; font-size: 1.059rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<main class="wrap" id="app" hidden>
+  <p class="area" id="area"></p>
+  <section class="hero" id="hero" aria-live="polite"></section>
+  <ul class="upcoming" id="upcoming"></ul>
+  <div id="monthly"></div>
+  <div class="to-app">
+    <!-- href は gomi://receive#d=…（届いたリンクと同じ中身）。JS で入れる -->
+    <a class="app-button" id="appLink" href="#">前日の夜に知らせてほしいならアプリ ›</a>
+    <!-- ★App Store：URL がまだ無いので文字だけ。公開したら <a href="https://apps.apple.com/jp/app/…">App Store</a> にする -->
+    <p class="store">App Store</p>
+  </div>
+</main>
+
+<main class="wrap error" id="error" hidden>
+  <p id="errorText">リンクが読めませんでした。送ってくれた人に、もう一度送ってもらってください</p>
+</main>
+
+<!-- ★GomiCore を写したもの。画面には触らない（Gomi/Tools/web_answers/check.mjs がこのブロックだけを取り出して答え合わせする） -->
+<script id="gomi-core">
+var GomiCore = (function () {
+  "use strict";
+
+  var WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+  var DEFAULT_DEADLINE_MINUTES = 8 * 60; // NextPickup.defaultDeadlineMinutes
+  var SEARCH_DAYS = 62;                  // NextPickup.searchDays
+  var UPCOMING_COUNT = 4;                // HomeSummary.upcomingCount
+  var TEXT = {
+    yearEndHoliday: "お休み（年末年始）",
+    yearEndCheck: "年末年始は区・市のお知らせを確かめてください",
+    nothing: "曜日を入れてください",
+    partlyEarly: "一部の地域は朝7時30分まで"
+  };
+
+  // ── CivilDate（1970-01-01 からの日数で持つ。Howard Hinnant の days_from_civil） ──
+  function ordinal(y, m, d) {
+    y = m <= 2 ? y - 1 : y;
+    var era = Math.floor((y >= 0 ? y : y - 399) / 400);
+    var yoe = y - era * 400;
+    var mp = (m + 9) % 12;
+    var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromOrdinal(n) {
+    var z = n + 719468;
+    var era = Math.floor((z >= 0 ? z : z - 146096) / 146097);
+    var doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    var y = yoe + era * 400 + (m <= 2 ? 1 : 0);
+    return { y: y, m: m, d: d, n: n };
+  }
+  function date(y, m, d) { return fromOrdinal(ordinal(y, m, d)); }
+  function addDays(dt, k) { return fromOrdinal(dt.n + k); }
+  function weekday(dt) { return (((dt.n + 4) % 7) + 7) % 7; } // 0=日
+  function nthWeekday(dt) { return Math.floor((dt.d - 1) / 7) + 1; }
+  function pad2(x) { return x < 10 ? "0" + x : String(x); }
+  function monthKey(y, m) { return String(y).padStart(4, "0") + "-" + pad2(m); }
+  function shortLabel(dt) { return dt.m + "/" + dt.d + "（" + WEEKDAY_NAMES[weekday(dt)] + "）"; }
+  function ymValue(y, m) { return y * 12 + (m - 1); }
+  /** "2026-12" → 年月の数。形が違えば null（YearMonth(key:)） */
+  function parseMonthKey(key) {
+    var parts = key.split("-").filter(function (s) { return s.length > 0; });
+    if (parts.length !== 2) return null;
+    var y = swiftInt(parts[0]), m = swiftInt(parts[1]);
+    if (y === null || m === null || m < 1 || m > 12) return null;
+    return ymValue(y, m);
+  }
+  /** Swift の Int("…") と同じく、符号つきの数字だけを読む */
+  function swiftInt(s) { return /^[+-]?[0-9]+$/.test(s) ? parseInt(s, 10) : null; }
+
+  // ── Rule・Schedule ──
+  function collects(rule, dt) {
+    var key = monthKey(dt.y, dt.m);
+    if (Object.prototype.hasOwnProperty.call(rule.dates, key)) return rule.dates[key].indexOf(dt.d) >= 0;
+    if (rule.weekdays.indexOf(weekday(dt)) < 0) return false;
+    return rule.nth.length === 0 || rule.nth.indexOf(nthWeekday(dt)) >= 0;
+  }
+  function isYearEnd(dt) { return (dt.m === 12 && dt.d >= 29) || (dt.m === 1 && dt.d <= 3); }
+
+  /** その日（Schedule.day）。{kind:"pickup", rules} / "none" / "yearEndHoliday" / "yearEndCheck" / {kind:"notYet", from} */
+  function day(schedule, dt) {
+    if (schedule.through !== null && ymValue(dt.y, dt.m) > schedule.through) {
+      return { kind: "notYet", from: schedule.through + 1 };
+    }
+    if (isYearEnd(dt)) return { kind: schedule.through !== null ? "yearEndHoliday" : "yearEndCheck" };
+    var found = schedule.rules.filter(function (r) { return collects(r, dt); });
+    return found.length ? { kind: "pickup", rules: found } : { kind: "none" };
+  }
+  function wouldCollect(schedule, dt) { return schedule.rules.some(function (r) { return collects(r, dt); }); }
+  function notYetText(fromValue) {
+    return (fromValue % 12 + 1) + "月からの予定はまだ入っていません。区のページで確かめてください";
+  }
+
+  // ── NextPickup ──
+  function deadlineMinutes(text) {
+    if (typeof text !== "string") return DEFAULT_DEADLINE_MINUTES;
+    var parts = text.split(":").filter(function (s) { return s.length > 0; });
+    if (parts.length !== 2) return DEFAULT_DEADLINE_MINUTES;
+    var h = swiftInt(parts[0]), m = swiftInt(parts[1]);
+    if (h === null || m === null || h < 0 || h > 23 || m < 0 || m > 59) return DEFAULT_DEADLINE_MINUTES;
+    return h * 60 + m;
+  }
+  function deadlineText(text) {
+    var minutes = deadlineMinutes(text);
+    var h = Math.floor(minutes / 60), m = minutes % 60;
+    var time = m === 0 ? h + "時" : m === 30 ? h + "時半" : h + "時" + m + "分";
+    return "朝" + time + "までに出す";
+  }
+  function findNext(schedule, now, deadline) {
+    var today = now.date;
+    if (now.minutes < deadlineMinutes(deadline)) {
+      var t = day(schedule, today);
+      if (t.kind === "pickup") return { kind: "pickup", date: today, rules: t.rules, today: true };
+      if (t.kind === "notYet") return { kind: "notYet", from: t.from };
+    }
+    for (var k = 1; k <= SEARCH_DAYS; k++) {
+      var dt = addDays(today, k);
+      var x = day(schedule, dt);
+      if (x.kind === "pickup") return { kind: "pickup", date: dt, rules: x.rules, today: false };
+      if (x.kind === "notYet") return { kind: "notYet", from: x.from };
+    }
+    return { kind: "nothing" };
+  }
+
+  // ── HomeSummary（お知らせの1行は除く。ブラウザは知らせないため） ──
+  /** 画面に出す文字のまま返す。Gomi/Tools/web_answers/main.swift の answer() と同じ形 */
+  function summary(schedule, now, deadline, partlyEarly) {
+    var hero = findNext(schedule, now, deadline);
+    var heroOut;
+    if (hero.kind === "pickup") {
+      heroOut = {
+        kind: "pickup",
+        line: shortLabel(hero.date) + " " + deadlineText(deadline),
+        // 締め切りの下に小さく（ScheduleText.partlyEarly）
+        early: partlyEarly ? TEXT.partlyEarly : null,
+        today: hero.today,
+        rules: hero.rules.map(function (r) { return { n: r.name, c: r.contents }; })
+      };
+    } else if (hero.kind === "notYet") {
+      heroOut = { kind: "notYet", text: notYetText(hero.from) };
+    } else {
+      heroOut = { kind: "nothing", text: TEXT.nothing };
+    }
+
+    var upcoming = [];
+    if (hero.kind !== "notYet") {
+      var dt = hero.kind === "pickup" ? addDays(hero.date, 1) : addDays(now.date, 1);
+      for (var i = 0; i < SEARCH_DAYS; i++) {
+        if (upcoming.length < UPCOMING_COUNT) {
+          var x = day(schedule, dt);
+          if (x.kind === "pickup") {
+            upcoming.push([shortLabel(dt), x.rules.map(function (r) { return r.name; }).join("・")]);
+          } else if (x.kind === "yearEndHoliday" && wouldCollect(schedule, dt)) {
+            upcoming.push([shortLabel(dt), TEXT.yearEndHoliday]);
+          } else if (x.kind === "yearEndCheck" && wouldCollect(schedule, dt)) {
+            upcoming.push([shortLabel(dt), TEXT.yearEndCheck]);
+          }
+          if (x.kind === "notYet") break;
+          dt = addDays(dt, 1);
+        }
+      }
+    }
+
+    var start = now.minutes < deadlineMinutes(deadline) ? now.date : addDays(now.date, 1);
+    var monthly = [];
+    schedule.rules.forEach(function (rule) {
+      if (rule.nth.length !== 1) return; // Rule.isMonthly
+      var d = start;
+      for (var j = 0; j < SEARCH_DAYS + 31; j++) {
+        var y = day(schedule, d);
+        if (y.kind === "notYet") break;
+        if (y.kind === "pickup" && y.rules.some(function (r) { return r.name === rule.name; })) {
+          monthly.push(["次の" + rule.name + "の日", shortLabel(d)]);
+          break;
+        }
+        d = addDays(d, 1);
+      }
+    });
+    return { hero: heroOut, upcoming: upcoming, monthly: monthly };
+  }
+
+  // ── ShareCode（JSON → raw DEFLATE → base64url。読めなければ null） ──
+  function isIntArray(a) {
+    return Array.isArray(a) && a.every(function (x) { return typeof x === "number" && Number.isInteger(x); });
+  }
+  function isPlainObject(o) { return o !== null && typeof o === "object" && !Array.isArray(o); }
+
+  /** 届いた JSON（文字列）を Payload に。ShareCode.payload と同じ決まりで弾く */
+  function parsePayload(json) {
+    var o;
+    try { o = JSON.parse(json); } catch (e) { return null; }
+    if (!isPlainObject(o) || o.v !== 1) return null;
+    if (typeof o.a !== "string" || typeof o.c !== "string" || !Array.isArray(o.r)) return null;
+    if (!o.r.every(isPlainObject)) return null;
+    var rules = [];
+    for (var i = 0; i < o.r.length; i++) {
+      var one = o.r[i];
+      if (typeof one.n !== "string" || !isIntArray(one.w)) return null;
+      if (!one.w.every(function (w) { return w >= 0 && w <= 6; })) return null;
+      var nth = isIntArray(one.t) ? one.t : [];
+      if (!nth.every(function (t) { return t >= 1 && t <= 5; })) return null;
+      var dates = {};
+      if (isPlainObject(one.d) && Object.keys(one.d).every(function (k) { return isIntArray(one.d[k]); })) {
+        dates = one.d;
+      }
+      rules.push({ name: one.n, contents: typeof one.c === "string" ? one.c : null, weekdays: one.w, nth: nth, dates: dates });
+    }
+    return {
+      areaName: o.a,
+      municipalityCode: o.c,
+      areaID: typeof o.id === "string" ? o.id : null,
+      dataVersion: typeof o.dv === "string" ? o.dv : null,
+      deadline: typeof o.dl === "string" ? o.dl : null,
+      rules: rules,
+      // "dp":1 = 一部だけ朝7:30の町。無いリンク（前の形）は false
+      partlyEarly: o.dp === 1
+    };
+  }
+
+  /** `#d=…` の中身（base64url）→ Payload。読めなければ null。DecompressionStream が無ければ "unsupported" */
+  async function decode(fragment) {
+    if (typeof DecompressionStream === "undefined") return "unsupported";
+    if (!fragment || !/^[A-Za-z0-9_-]+$/.test(fragment)) return null;
+    try {
+      var base64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4 !== 0) base64 += "=";
+      var binary = atob(base64);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      var json = await new Response(stream).text();
+      return parsePayload(json);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Payload → Schedule。
+   * ★収録データの地域か、自分で入れた地域かを、届いた中身だけで決める（ブラウザ版は収録データを持たない）。
+   *   地区ID（id）があり、表の日付（d）がある → 収録データの地域。表の期限 = d に出てくるいちばん後の月
+   *   （アプリは同梱データの表の期間で決める。渋谷区は54地区すべて、d の月 = 表の期間 2026-10〜2027-04）。
+   *   それ以外 → 自分で入れた地域（表の期限なし・年末年始は「区・市のお知らせを確かめてください」）
+   */
+  function scheduleFor(payload) {
+    var through = null;
+    if (payload.areaID !== null) {
+      payload.rules.forEach(function (r) {
+        Object.keys(r.dates).forEach(function (k) {
+          var v = parseMonthKey(k);
+          if (v !== null && (through === null || v > through)) through = v;
+        });
+      });
+    }
+    return { rules: payload.rules, through: through };
+  }
+
+  /** いまの日本時間（{date, minutes}）。★ゴミの日は日本の暦で決まるので、端末の時間帯ではなく Asia/Tokyo で見る */
+  function nowInJapan(at) {
+    var parts = {};
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tokyo", year: "numeric", month: "numeric", day: "numeric",
+      hour: "numeric", minute: "numeric", hourCycle: "h23"
+    }).formatToParts(at || new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    return {
+      date: date(+parts.year, +parts.month, +parts.day),
+      minutes: (+parts.hour % 24) * 60 + (+parts.minute)
+    };
+  }
+  /** "2026-12-08 07:59" → {date, minutes}（答え合わせ用） */
+  function parseNow(text) {
+    var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(text);
+    return { date: date(+m[1], +m[2], +m[3]), minutes: +m[4] * 60 + (+m[5]) };
+  }
+
+  return {
+    decode: decode, parsePayload: parsePayload, scheduleFor: scheduleFor, summary: summary,
+    nowInJapan: nowInJapan, parseNow: parseNow
+  };
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var current = null; // { payload, schedule, fragment }
+
+  /** # だけを読む（? のパラメータは見ない）。"#d=…" の … を返す */
+  function fragmentFromHash() {
+    var hash = location.hash || "";
+    if (hash.indexOf("#d=") !== 0) return "";
+    var raw = hash.slice(3);
+    try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text; // ★届いた文字は textContent でだけ入れる
+    return e;
+  }
+
+  function showError(text) {
+    current = null;
+    document.getElementById("app").hidden = true;
+    if (text) document.getElementById("errorText").textContent = text;
+    document.getElementById("error").hidden = false;
+  }
+
+  /**
+   * 一覧は、1行でも日付と種類が2段に折れたら、全部の行を2段にそろえる（文字を大きくしたとき）。
+   * ★CSS だけでは「どれか1行が折れたら」を決められないので、横に並べてみて測る
+   */
+  function stackIfAnyWraps(list) {
+    list.classList.remove("stacked");
+    var wrapped = Array.prototype.some.call(list.children, function (li) {
+      var d = li.querySelector(".date"), w = li.querySelector(".what");
+      return d && w && w.offsetTop > d.offsetTop + d.offsetHeight / 2;
+    });
+    if (wrapped) list.classList.add("stacked");
+  }
+
+  function render() {
+    if (!current) return;
+    var p = current.payload;
+    var s = GomiCore.summary(current.schedule, GomiCore.nowInJapan(), p.deadline, p.partlyEarly);
+
+    document.getElementById("area").textContent = p.areaName;
+
+    var hero = document.getElementById("hero");
+    hero.replaceChildren();
+    if (s.hero.kind === "pickup") {
+      hero.appendChild(el("p", "line", s.hero.line));
+      if (s.hero.early) hero.appendChild(el("p", "early", s.hero.early));
+      s.hero.rules.forEach(function (r) {
+        hero.appendChild(el("p", "name", r.n));
+        if (r.c) hero.appendChild(el("p", "contents", r.c));
+      });
+    } else {
+      hero.appendChild(el("p", "message" + (s.hero.kind === "nothing" ? " blank" : ""), s.hero.text));
+    }
+
+    var list = document.getElementById("upcoming");
+    list.replaceChildren();
+    s.upcoming.forEach(function (row) {
+      var li = el("li");
+      li.appendChild(el("span", "date", row[0]));
+      li.appendChild(el("span", "what", row[1]));
+      list.appendChild(li);
+    });
+    list.hidden = s.upcoming.length === 0;
+
+    var monthly = document.getElementById("monthly");
+    monthly.replaceChildren();
+    s.monthly.forEach(function (m) {
+      var box = el("div", "monthly");
+      box.appendChild(el("span", "label", m[0]));
+      box.appendChild(el("span", "date", m[1]));
+      monthly.appendChild(box);
+    });
+    monthly.hidden = s.monthly.length === 0;
+
+    document.getElementById("appLink").href = "gomi://receive#d=" + current.fragment;
+    document.getElementById("error").hidden = true;
+    document.getElementById("app").hidden = false;
+    // ★見えるようにしてから測る（hidden のままだと高さが 0 で、折れたかどうか分からない）
+    stackIfAnyWraps(list);
+  }
+
+  async function load() {
+    var fragment = fragmentFromHash();
+    if (!fragment) return showError();
+    var payload = await GomiCore.decode(fragment);
+    if (payload === "unsupported") {
+      return showError("このブラウザでは開けません。Safari か Chrome で開いてください。");
+    }
+    if (!payload) return showError();
+    current = { payload: payload, schedule: GomiCore.scheduleFor(payload), fragment: fragment };
+    render();
+  }
+
+  load();
+  window.addEventListener("hashchange", load);
+  // 開いたままでも、締め切りや日付が変わったら切り替える（アプリのホームと同じく1分ごと）
+  setInterval(render, 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+  window.addEventListener("pageshow", render);
+  window.addEventListener("resize", function () { stackIfAnyWraps(document.getElementById("upcoming")); });
+})();
+</script>
+<!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
+<footer class="tagc-footer">
+<style>
+/* 各ページの footer{} ルールに巻き込まれないよう、背景と色は明示的に打ち消す。
+   薄くするのは内側だけ。外側に opacity をかけると背景ごと薄くなって濁る */
+.tagc-footer{margin:44px 0 0;padding:0;border:0;background:none;color:inherit;
+  font-family:inherit;font-weight:400;font-size:12px;line-height:2;
+  letter-spacing:0;text-align:center}
+.tagc-footer .in{padding:20px 16px 28px}
+.tagc-footer a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tagc-footer .s{display:inline-block;width:.9em}
+</style>
+<div class="in">© 2026 <a href="https://tagc.works/">tagc.works</a><span class="s"> </span>生活の困りごとを楽しく解決したい</div>
+</footer>
+<!-- FOOTER:END -->
+</body>
+</html>
