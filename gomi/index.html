@@ -104,6 +104,7 @@
   /* 1行でも折れたら全部2段（JS の stackIfAnyWraps が付ける） */
   .upcoming.stacked li { flex-direction: column; align-items: flex-start; }
   .upcoming .what { font-size: 1.059rem; font-weight: 500; }
+  .upcoming a.what { color: var(--accent, #4A5A6A); text-decoration: none; }
 
   /* 4 次の月1回のゴミの日：見出し（15px）、日付（18px）。月1回のゴミが2つあれば2行 */
   #monthly { display: flex; flex-direction: column; gap: 12px; }
@@ -315,6 +316,7 @@ var GomiCore = (function () {
     yearEndHoliday: "お休み（年末年始）",
     yearEndCheck: "年末年始は区・市のお知らせを確かめてください",
     unknownPeriod: "年末年始の予定はまだ入っていません。区のページで確かめてください",
+    unknownPeriodShort: "年末年始の予定はまだ入っていません",
     nothing: "曜日を入れてください",
     partlyEarly: "一部の地域は朝7時30分まで"
   };
@@ -463,20 +465,35 @@ var GomiCore = (function () {
       heroOut = { kind: "nothing", text: TEXT.nothing };
     }
 
-    var upcoming = [];
+    // 一覧の1行は [左の日付, 右の文] 。まだ公表されていない期間の行だけ3つめに true（押すと区のページ）。
+    // まだ公表されていない期間は日ごとに並べず、期間で1行（「12/29〜1/4」。HomeSummary と同じ）
+    var rows = []; // { n: その日, row: [...], range: 期間 | null }
+    function rangeOf(dt) {
+      for (var k = 0; k < schedule.unknown.length; k++) {
+        var r = schedule.unknown[k];
+        if (r.first.n <= dt.n && dt.n <= r.last.n) return r;
+      }
+      return null;
+    }
+    function rangeRow(list, dt) {
+      var r = rangeOf(dt);
+      if (!r || list.some(function (x) { return x.range === r; })) return null;
+      return { n: dt.n, range: r, row: [r.first.m + "/" + r.first.d + "〜" + r.last.m + "/" + r.last.d, TEXT.unknownPeriodShort, true] };
+    }
     if (hero.kind !== "notYet") {
       var dt = hero.kind === "pickup" ? addDays(hero.date, 1) : addDays(now.date, 1);
       for (var i = 0; i < SEARCH_DAYS; i++) {
-        if (upcoming.length < UPCOMING_COUNT) {
+        if (rows.length < UPCOMING_COUNT) {
           var x = day(schedule, dt);
           if (x.kind === "pickup") {
-            upcoming.push([shortLabel(dt), x.rules.map(function (r) { return r.name; }).join("・")]);
+            rows.push({ n: dt.n, range: null, row: [shortLabel(dt), x.rules.map(function (r) { return r.name; }).join("・")] });
           } else if (x.kind === "yearEndHoliday" && wouldCollect(schedule, dt)) {
-            upcoming.push([shortLabel(dt), TEXT.yearEndHoliday]);
+            rows.push({ n: dt.n, range: null, row: [shortLabel(dt), TEXT.yearEndHoliday] });
           } else if (x.kind === "yearEndCheck" && wouldCollect(schedule, dt)) {
-            upcoming.push([shortLabel(dt), TEXT.yearEndCheck]);
+            rows.push({ n: dt.n, range: null, row: [shortLabel(dt), TEXT.yearEndCheck] });
           } else if (x.kind === "unknownPeriod" && wouldCollect(schedule, dt)) {
-            upcoming.push([shortLabel(dt), TEXT.unknownPeriod]);
+            var one = rangeRow(rows, dt);
+            if (one) rows.push(one);
           }
           if (x.kind === "notYet") break;
           dt = addDays(dt, 1);
@@ -488,13 +505,21 @@ var GomiCore = (function () {
     if (hero.kind === "pickup") {
       var early = [];
       for (var e = addDays(now.date, 1); e.n < hero.date.n && early.length < UPCOMING_COUNT; e = addDays(e, 1)) {
-        if (day(schedule, e).kind === "unknownPeriod" && wouldCollect(schedule, e)) early.push([shortLabel(e), TEXT.unknownPeriod]);
+        if (day(schedule, e).kind === "unknownPeriod" && wouldCollect(schedule, e)) {
+          var first = rangeRow(early, e);
+          if (first) early.push(first);
+        }
       }
-      upcoming = early.concat(upcoming).slice(0, UPCOMING_COUNT);
+      var tail = rows.filter(function (x) { return !(x.range && early.some(function (y) { return y.range === x.range; })); });
+      rows = early.concat(tail).slice(0, UPCOMING_COUNT);
     }
+    var upcoming = rows.map(function (x) { return x.row; });
 
     var start = now.minutes < deadlineMinutes(deadline) ? now.date : addDays(now.date, 1);
     var monthly = [];
+    // 帯（決めごと6）：その日が主役のカードか一覧の4件に入っているあいだは出さない（HomeSummary.monthlyBand と同じ）
+    var shown = rows.map(function (x) { return x.n; });
+    if (hero.kind === "pickup") shown.push(hero.date.n);
     schedule.rules.forEach(function (rule) {
       if (rule.nth.length !== 1) return; // Rule.isMonthly
       var d = start;
@@ -502,7 +527,7 @@ var GomiCore = (function () {
         var y = day(schedule, d);
         if (y.kind === "notYet") break;
         if (y.kind === "pickup" && y.rules.some(function (r) { return r.name === rule.name; })) {
-          monthly.push(["次の" + rule.name + "の日", shortLabel(d)]);
+          if (shown.indexOf(d.n) < 0) monthly.push(["次の" + rule.name + "の日", shortLabel(d)]);
           break;
         }
         d = addDays(d, 1);
@@ -578,8 +603,10 @@ var GomiCore = (function () {
     if (!isPlainObject(table) || table.v !== 1 || !isPlainObject(table.areas)) return null;
     if (!/^[0-9a-z]{10}$/.test(id) || !Object.prototype.hasOwnProperty.call(table.areas, id)) return null;
     var a = table.areas[id], w = table.wards[a[0]];
+    if (!Array.isArray(a) || typeof a[5] !== "string") return null;
     if (!w || !Array.isArray(w.k) || !w.k[a[2]]) return null;
-    var o = { v: 1, a: w.n + " " + a[1], c: w.c, id: w.c + ":" + a[1], dv: w.dv, r: w.k[a[2]], u: w.u };
+    // 地域名は「区＋町」（送った人のホームと同じ。表の地区名は出さない）
+    var o = { v: 1, a: w.n + " " + a[5], c: w.c, id: w.c + ":" + a[1], dv: w.dv, r: w.k[a[2]], u: w.u };
     if (typeof a[3] === "string") o.dl = a[3];
     if (a[4] === 1) o.dp = 1;
     return parseObject(o);
@@ -667,6 +694,24 @@ var GomiCore = (function () {
   "use strict";
   var current = null; // { payload, schedule, fragment }
 
+  /** 14区のごみのページ（Gomi/Data/municipalities.json の url）。まだ公表されていない期間の行から開く */
+  var WARD_URL = {
+    "131024": "https://www.city.chuo.lg.jp/kurashi/gomi/index.html",
+    "131059": "https://www.city.bunkyo.lg.jp/b039/p000925.html",
+    "131067": "https://www.city.taito.lg.jp/kurashi/gomi/index.html",
+    "131083": "https://www.city.koto.lg.jp/kurashi/gomi/index.html",
+    "131091": "https://www.city.shinagawa.tokyo.jp/kurashi/gomi/index.html",
+    "131113": "https://www.city.ota.tokyo.jp/seikatsu/gomi/index.html",
+    "131121": "https://www.city.setagaya.lg.jp/kurashi/gomi/11535.html",
+    "131130": "https://www.city.shibuya.tokyo.jp/kurashi/gomi/kateigomi/gomid.html",
+    "131148": "https://www.city.tokyo-nakano.lg.jp/kurashi/gomi/index.html",
+    "131156": "https://www.city.suginami.tokyo.jp/kurashi/gomi/seisougomi/index.html",
+    "131164": "https://www.city.toshima.lg.jp/kurashi/gomi/index.html",
+    "131181": "https://www.city.arakawa.tokyo.jp/recycle/index.html",
+    "131199": "https://www.city.itabashi.tokyo.jp/tetsuduki/gomi/index.html",
+    "131202": "https://www.city.nerima.tokyo.jp/kurashi/gomi/wakekata/index.html"
+  };
+
   /** # だけを読む（? のパラメータは見ない）。"#d=…" "#a=…" の … を返す */
   function fragmentFromHash(prefix) {
     var hash = location.hash || "";
@@ -741,7 +786,16 @@ var GomiCore = (function () {
     s.upcoming.forEach(function (row) {
       var li = el("li");
       li.appendChild(el("span", "date", row[0]));
-      li.appendChild(el("span", "what", row[1]));
+      // まだ公表されていない期間の行は、押すと区のページ（決めごと13）
+      var url = row[2] ? WARD_URL[p.municipalityCode] : null;
+      if (url) {
+        var a = el("a", "what link", row[1] + " ›");
+        a.href = url;
+        a.rel = "noopener";
+        li.appendChild(a);
+      } else {
+        li.appendChild(el("span", "what", row[1]));
+      }
       list.appendChild(li);
     });
     list.hidden = s.upcoming.length === 0;
