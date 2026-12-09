@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <!-- ★#d= で開かれたときは、紹介のページ（#lp）を出さずにゴミの日を出す（kaimono と同じ）。
      # のあとはサーバーに届かないので、ここでいちばん先に印を付けてちらつきを防ぐ -->
-<script>if (/^#d=/.test(location.hash)) document.documentElement.classList.add("is-list");</script>
+<script>if (/^#[da]=/.test(location.hash)) document.documentElement.classList.add("is-list");</script>
 <!-- ★#d= が無いときは紹介のページ（App Store のサポート URL を兼ねる）なので、検索に出す（kaimono と同じ。sitemap.xml にも入れる）。
      <title> と description は紹介のページ向け。★「無料」「広告なし」「値段」は書かない -->
 <title>超ゴミの日｜郵便番号を入れるだけで、ゴミの日がわかる</title>
@@ -521,6 +521,9 @@ var GomiCore = (function () {
   function parsePayload(json) {
     var o;
     try { o = JSON.parse(json); } catch (e) { return null; }
+    return parseObject(o);
+  }
+  function parseObject(o) {
     if (!isPlainObject(o) || o.v !== 1) return null;
     if (typeof o.a !== "string" || typeof o.c !== "string" || !Array.isArray(o.r)) return null;
     if (!o.r.every(isPlainObject)) return null;
@@ -565,6 +568,21 @@ var GomiCore = (function () {
     var a = parseDayKey(parts[0]), b = parseDayKey(parts[1]);
     if (a === null || b === null || a.n > b.n) return null;
     return { first: a, last: b };
+  }
+
+  /**
+   * 短いリンク `#a=<地区ID>` → Payload（Step 6d）。`table` は gomi/areas.json（14区を1つにまとめたもの）。
+   * アプリの Dataset.sharePayload と同じ中身に組み直して、#d= と同じ道（parseObject）で読む。知らない地区IDは null
+   */
+  function payloadFromAreas(table, id) {
+    if (!isPlainObject(table) || table.v !== 1 || !isPlainObject(table.areas)) return null;
+    if (!/^[0-9a-z]{10}$/.test(id) || !Object.prototype.hasOwnProperty.call(table.areas, id)) return null;
+    var a = table.areas[id], w = table.wards[a[0]];
+    if (!w || !Array.isArray(w.k) || !w.k[a[2]]) return null;
+    var o = { v: 1, a: w.n + " " + a[1], c: w.c, id: w.c + ":" + a[1], dv: w.dv, r: w.k[a[2]], u: w.u };
+    if (typeof a[3] === "string") o.dl = a[3];
+    if (a[4] === 1) o.dp = 1;
+    return parseObject(o);
   }
 
   /** `#d=…` の中身（base64url）→ Payload。読めなければ null。DecompressionStream が無ければ "unsupported" */
@@ -638,7 +656,7 @@ var GomiCore = (function () {
   }
 
   return {
-    decode: decode, parsePayload: parsePayload, scheduleFor: scheduleFor, summary: summary,
+    decode: decode, parsePayload: parsePayload, payloadFromAreas: payloadFromAreas, scheduleFor: scheduleFor, summary: summary,
     nowInJapan: nowInJapan, parseNow: parseNow
   };
 })();
@@ -649,12 +667,25 @@ var GomiCore = (function () {
   "use strict";
   var current = null; // { payload, schedule, fragment }
 
-  /** # だけを読む（? のパラメータは見ない）。"#d=…" の … を返す */
-  function fragmentFromHash() {
+  /** # だけを読む（? のパラメータは見ない）。"#d=…" "#a=…" の … を返す */
+  function fragmentFromHash(prefix) {
     var hash = location.hash || "";
-    if (hash.indexOf("#d=") !== 0) return "";
+    if (hash.indexOf(prefix) !== 0) return "";
     var raw = hash.slice(3);
     try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  }
+
+  /**
+   * 14区のデータ（gomi/areas.json）。★#a= のときだけ読む（#d= では読まない）。
+   * 区ごとに分けず1つにまとめてあるので、どの区の地区かはサーバーに分からない
+   */
+  var areasTable = null;
+  async function loadAreas() {
+    if (areasTable) return areasTable;
+    var res = await fetch("./areas.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("areas.json " + res.status);
+    areasTable = await res.json();
+    return areasTable;
   }
 
   function el(tag, cls, text) {
@@ -667,7 +698,8 @@ var GomiCore = (function () {
   function showError(text) {
     current = null;
     document.getElementById("app").hidden = true;
-    if (text) document.getElementById("errorText").textContent = text;
+    document.getElementById("errorText").textContent =
+      text || "リンクが読めませんでした。送ってくれた人に、もう一度送ってもらってください";
     document.getElementById("error").hidden = false;
   }
 
@@ -724,7 +756,7 @@ var GomiCore = (function () {
     });
     monthly.hidden = s.monthly.length === 0;
 
-    document.getElementById("appLink").href = "gomi://receive#d=" + current.fragment;
+    document.getElementById("appLink").href = "gomi://receive" + current.fragment;
     document.getElementById("error").hidden = true;
     document.getElementById("app").hidden = false;
     // ★見えるようにしてから測る（hidden のままだと高さが 0 で、折れたかどうか分からない）
@@ -732,8 +764,9 @@ var GomiCore = (function () {
   }
 
   async function load() {
-    // #d= が無ければ紹介のページ（kaimono と同じ）。#d= はあるが読めないときは「リンクが読めませんでした…」
-    var hasLink = (location.hash || "").indexOf("#d=") === 0;
+    // #d= #a= が無ければ紹介のページ（kaimono と同じ）。あるが読めないときは「リンクが読めませんでした…」
+    var hash = location.hash || "";
+    var hasLink = hash.indexOf("#d=") === 0 || hash.indexOf("#a=") === 0;
     document.documentElement.classList.toggle("is-list", hasLink);
     if (!hasLink) {
       current = null;
@@ -741,14 +774,28 @@ var GomiCore = (function () {
       document.getElementById("error").hidden = true;
       return;
     }
-    var fragment = fragmentFromHash();
-    if (!fragment) return showError();
-    var payload = await GomiCore.decode(fragment);
-    if (payload === "unsupported") {
-      return showError("このブラウザでは開けません。Safari か Chrome で開いてください。");
+    var payload, appFragment;
+    if (hash.indexOf("#a=") === 0) {
+      // 短いリンク：地区IDから14区のデータで引く。知らない地区ID（アプリが新しい・データが古い）は送り直してもらう
+      var id = fragmentFromHash("#a=");
+      try {
+        payload = GomiCore.payloadFromAreas(await loadAreas(), id);
+      } catch (e) {
+        return showError("ページを読み込めませんでした。つながるところで、もう一度開いてください");
+      }
+      if (!payload) return showError("このリンクは読めませんでした。送ってくれた人に、アプリを新しくしてからもう一度送ってもらってください");
+      appFragment = "#a=" + id;
+    } else {
+      var fragment = fragmentFromHash("#d=");
+      if (!fragment) return showError();
+      payload = await GomiCore.decode(fragment);
+      if (payload === "unsupported") {
+        return showError("このブラウザでは開けません。Safari か Chrome で開いてください。");
+      }
+      if (!payload) return showError();
+      appFragment = "#d=" + fragment;
     }
-    if (!payload) return showError();
-    current = { payload: payload, schedule: GomiCore.scheduleFor(payload), fragment: fragment };
+    current = { payload: payload, schedule: GomiCore.scheduleFor(payload), fragment: appFragment };
     render();
   }
 
