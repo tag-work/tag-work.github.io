@@ -314,6 +314,7 @@ var GomiCore = (function () {
   var TEXT = {
     yearEndHoliday: "お休み（年末年始）",
     yearEndCheck: "年末年始は区・市のお知らせを確かめてください",
+    unknownPeriod: "年末年始の予定はまだ入っていません。区のページで確かめてください",
     nothing: "曜日を入れてください",
     partlyEarly: "一部の地域は朝7時30分まで"
   };
@@ -363,6 +364,10 @@ var GomiCore = (function () {
   function collects(rule, dt) {
     var key = monthKey(dt.y, dt.m);
     if (Object.prototype.hasOwnProperty.call(rule.dates, key)) return rule.dates[key].indexOf(dt.d) >= 0;
+    return usuallyCollects(rule, dt);
+  }
+  /** 表の日付を見ずに、いつもの曜日なら集める日か（Rule.usuallyCollects。年末年始の「お休み」を出すかどうか） */
+  function usuallyCollects(rule, dt) {
     if (rule.weekdays.indexOf(weekday(dt)) < 0) return false;
     // 隔週＝起点の日の週（日曜はじまり）から数えて偶数週（Rule.collects）
     if (rule.biweekly !== null) {
@@ -382,16 +387,27 @@ var GomiCore = (function () {
   }
   function isYearEnd(dt) { return (dt.m === 12 && dt.d >= 29) || (dt.m === 1 && dt.d <= 3); }
 
-  /** その日（Schedule.day）。{kind:"pickup", rules} / "none" / "yearEndHoliday" / "yearEndCheck" / {kind:"notYet", from} */
+  /** その日（Schedule.day）。{kind:"pickup", rules} / "none" / "yearEndHoliday" / "yearEndCheck" / "unknownPeriod" / {kind:"notYet", from} */
   function day(schedule, dt) {
     if (schedule.through !== null && ymValue(dt.y, dt.m) > schedule.through) {
       return { kind: "notYet", from: schedule.through + 1 };
     }
-    if (isYearEnd(dt)) return { kind: schedule.through !== null ? "yearEndHoliday" : "yearEndCheck" };
-    var found = schedule.rules.filter(function (r) { return collects(r, dt); });
+    var found;
+    if (schedule.through !== null) {
+      // 収録データの地域は区の表どおり（決めごと13）。まだ公表されていない期間は推測で出さない
+      if (schedule.unknown.some(function (r) { return r.first.n <= dt.n && dt.n <= r.last.n; })) return { kind: "unknownPeriod" };
+      found = schedule.rules.filter(function (r) { return collects(r, dt); });
+      if (found.length) return { kind: "pickup", rules: found };
+      if (isYearEnd(dt) && schedule.rules.some(function (r) { return usuallyCollects(r, dt); })) return { kind: "yearEndHoliday" };
+      return { kind: "none" };
+    }
+    if (isYearEnd(dt)) return { kind: "yearEndCheck" };
+    found = schedule.rules.filter(function (r) { return collects(r, dt); });
     return found.length ? { kind: "pickup", rules: found } : { kind: "none" };
   }
-  function wouldCollect(schedule, dt) { return schedule.rules.some(function (r) { return collects(r, dt); }); }
+  function wouldCollect(schedule, dt) {
+    return schedule.rules.some(function (r) { return collects(r, dt) || usuallyCollects(r, dt); });
+  }
   function notYetText(fromValue) {
     return (fromValue % 12 + 1) + "月からの予定はまだ入っていません。区のページで確かめてください";
   }
@@ -459,11 +475,22 @@ var GomiCore = (function () {
             upcoming.push([shortLabel(dt), TEXT.yearEndHoliday]);
           } else if (x.kind === "yearEndCheck" && wouldCollect(schedule, dt)) {
             upcoming.push([shortLabel(dt), TEXT.yearEndCheck]);
+          } else if (x.kind === "unknownPeriod" && wouldCollect(schedule, dt)) {
+            upcoming.push([shortLabel(dt), TEXT.unknownPeriod]);
           }
           if (x.kind === "notYet") break;
           dt = addDays(dt, 1);
         }
       }
+    }
+
+    // まだ公表されていない期間に当たるゴミの日が、主役の日より前にあれば先頭に出す（HomeSummary と同じ）
+    if (hero.kind === "pickup") {
+      var early = [];
+      for (var e = addDays(now.date, 1); e.n < hero.date.n && early.length < UPCOMING_COUNT; e = addDays(e, 1)) {
+        if (day(schedule, e).kind === "unknownPeriod" && wouldCollect(schedule, e)) early.push([shortLabel(e), TEXT.unknownPeriod]);
+      }
+      upcoming = early.concat(upcoming).slice(0, UPCOMING_COUNT);
     }
 
     var start = now.minutes < deadlineMinutes(deadline) ? now.date : addDays(now.date, 1);
@@ -525,8 +552,19 @@ var GomiCore = (function () {
       deadline: typeof o.dl === "string" ? o.dl : null,
       rules: rules,
       // "dp":1 = 一部だけ朝7:30の町。無いリンク（前の形）は false
-      partlyEarly: o.dp === 1
+      partlyEarly: o.dp === 1,
+      // "u" = 区がまだ公表していない期間 "2026-12-29/2027-01-04"。無いリンク（前の形）は空。読めないものは捨てる
+      unknownPeriods: (Array.isArray(o.u) ? o.u : []).filter(function (k) { return typeof k === "string" && parseRange(k) !== null; })
     };
+  }
+
+  /** "2026-12-29/2027-01-04" → {first, last}。読めなければ null（DayRange(key:)） */
+  function parseRange(key) {
+    var parts = key.split("/");
+    if (parts.length !== 2) return null;
+    var a = parseDayKey(parts[0]), b = parseDayKey(parts[1]);
+    if (a === null || b === null || a.n > b.n) return null;
+    return { first: a, last: b };
   }
 
   /** `#d=…` の中身（base64url）→ Payload。読めなければ null。DecompressionStream が無ければ "unsupported" */
@@ -548,15 +586,28 @@ var GomiCore = (function () {
   }
 
   /**
+   * 収録データの版（"dv"）→ 表の最後の月（Gomi/Data/<区>.json の period。Step 6c で14区）。
+   * ★ブラウザ版は収録データを持たないので、表の期限だけをここに持つ。データの版を上げたら直す（check.mjs が見つける）
+   */
+  var PERIOD_END = {
+    "13102-2026-01": "2027-03", "13105-2026-04": "2027-03", "13106-2026-04": "2027-03", "13108-2026-04": "2027-03",
+    "13109-2026-04": "2027-03", "13111-2026-04": "2027-03", "13112-2026-12": "2027-12", "13113-2026-10": "2027-04",
+    "13114-2026-04": "2027-03", "13115-2026-04": "2027-03", "13116-2026-04": "2027-03", "13118-2026-04": "2027-03",
+    "13119-2026-04": "2027-03", "13120-2026-04": "2027-03"
+  };
+
+  /**
    * Payload → Schedule。
    * ★収録データの地域か、自分で入れた地域かを、届いた中身だけで決める（ブラウザ版は収録データを持たない）。
-   *   地区ID（id）があり、表の日付（d）がある → 収録データの地域。表の期限 = d に出てくるいちばん後の月
-   *   （アプリは同梱データの表の期間で決める。渋谷区は54地区すべて、d の月 = 表の期間 2026-10〜2027-04）。
+   *   地区ID（id）があり、データの版（dv）が上の表にある → 収録データの地域。表の期限 = その版の表の最後の月（アプリと同じ）。
+   *   地区IDがあり、版が表に無く、表の日付（d）がある（前の版のリンク）→ 収録データの地域。表の期限 = d に出てくるいちばん後の月。
    *   それ以外 → 自分で入れた地域（表の期限なし・年末年始は「区・市のお知らせを確かめてください」）
    */
   function scheduleFor(payload) {
     var through = null;
-    if (payload.areaID !== null) {
+    if (payload.areaID !== null && payload.dataVersion !== null && PERIOD_END[payload.dataVersion]) {
+      through = parseMonthKey(PERIOD_END[payload.dataVersion]);
+    } else if (payload.areaID !== null) {
       payload.rules.forEach(function (r) {
         Object.keys(r.dates).forEach(function (k) {
           var v = parseMonthKey(k);
@@ -564,7 +615,8 @@ var GomiCore = (function () {
         });
       });
     }
-    return { rules: payload.rules, through: through };
+    var unknown = through === null ? [] : (payload.unknownPeriods || []).map(parseRange).filter(function (r) { return r !== null; });
+    return { rules: payload.rules, through: through, unknown: unknown };
   }
 
   /** いまの日本時間（{date, minutes}）。★ゴミの日は日本の暦で決まるので、端末の時間帯ではなく Asia/Tokyo で見る */
