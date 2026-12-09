@@ -14,5 +14,13 @@
     "icon": "mochimono/lp/icon.png",
     "lp": "mochimono/",
     "released": false
+  },
+  {
+    "id": "gomi",
+    "name": "超シンプルゴミの日",
+    "catch": "前日の夜8時に、ゴミの日をお知らせ",
+    "icon": "gomi/lp/icon.png",
+    "lp": "gomi/",
+    "released": false
   }
 ]

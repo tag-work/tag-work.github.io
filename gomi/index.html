@@ -9,12 +9,14 @@
 <script>if (/^#[da]=/.test(location.hash)) document.documentElement.classList.add("is-list");</script>
 <!-- ★#d= が無いときは紹介のページ（App Store のサポート URL を兼ねる）なので、検索に出す（kaimono と同じ。sitemap.xml にも入れる）。
      <title> と description は紹介のページ向け。★「無料」「広告なし」「値段」は書かない -->
-<title>超ゴミの日｜郵便番号を入れるだけで、ゴミの日がわかる</title>
-<meta name="description" content="郵便番号を入れるだけで、お住まいの地区のゴミの日がわかります。前日の夜8時にお知らせします。アカウント不要。">
+<title>超シンプルゴミの日｜もう、出し忘れない。</title>
+<link rel="icon" href="./lp/icon.png">
+<meta name="description" content="前日の夜8時に、明日のゴミをひとことでお知らせ。郵便番号から地区を選ぶか、手元のカレンダーを見ながら曜日を選ぶだけで始められます。アカウント不要。">
 <link rel="canonical" href="https://tagc.works/gomi/">
 <!-- ★App Store に出たら：<meta name="apple-itunes-app" content="app-id=6844425080"> -->
-<!-- LINE などに貼ったときの見え方（届いたリンクを開く家族向けのまま。kaimono と同じ）。★画像（og:image）はアイコンが決まるまで入れない -->
+<!-- LINE などに貼ったときの見え方（届いたリンクを開く家族向けのまま。kaimono と同じ） -->
 <meta property="og:title" content="超ゴミの日">
+<meta property="og:image" content="https://tagc.works/gomi/lp/icon.png">
 <meta property="og:description" content="届いたゴミの日を開くと、次のゴミの日がわかります。アプリは入れなくても見られます。">
 <!--
   超ゴミの日のブラウザ版（Gomi/CLAUDE.md 決めごと11）。
@@ -154,6 +156,7 @@
     --lp-navy: #4A5A6A;
     --lp-sub: #6B6862;
     --lp-line: #E6E2DA;
+    --lp-band: #EDEAE3;
     line-height: 1.8;
     overflow-wrap: normal;
   }
@@ -174,24 +177,40 @@
   }
   #lp .site { display: none; font-size: 13px; color: var(--lp-sub); }
 
-  /* ファーストビュー */
-  #lp .fv { padding: 44px 0 18px; text-align: center; }
-  #lp h1 { margin: 0 0 16px; font-size: 38px; font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
-  #lp .lead { margin: 0 auto 8px; max-width: 30em; font-size: 15px; color: var(--lp-sub); }
+  #lp img { display: block; max-width: 100%; height: auto; }
 
-  /* できること */
-  #lp .can { padding: 26px 0 10px; }
-  #lp .can h2 { margin: 0 0 12px; font-size: 21px; font-weight: 700; }
-  #lp .can ul { list-style: none; margin: 0; padding: 0; }
-  #lp .can li {
-    position: relative; padding: 14px 0 14px 22px;
-    border-top: 1px solid var(--lp-line); font-size: 16px;
+  /* こんな悩み（kaimono と同じ） */
+  #lp .trouble { background: var(--lp-band); padding: 36px 0 30px; text-align: center; }
+  #lp .trouble h2 { font-size: 21px; font-weight: 700; margin: 0 0 20px; }
+  #lp .trouble ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  #lp .trouble li {
+    background: var(--ground); border: 1.5px solid var(--ink); border-radius: 16px;
+    padding: 14px 18px; font-size: 15px; font-weight: 700; text-align: left;
   }
-  #lp .can li:last-child { border-bottom: 1px solid var(--lp-line); }
-  #lp .can li::before {
-    content: ""; position: absolute; left: 4px; top: calc(14px + .9em - 4px);
-    width: 8px; height: 8px; border-radius: 50%; background: var(--lp-navy);
+  #lp .arrow { margin: 18px auto 0; display: block; }
+
+  /* ファーストビュー（ゴミの日のページの .hero とぶつけないため .fv） */
+  #lp .fv { padding: 40px 0 10px; text-align: center; }
+  #lp .appicon { width: 88px; height: 88px; border-radius: 20px; margin: 0 auto 14px; }
+  #lp .appname { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--lp-navy); }
+  #lp h1 { margin: 0 0 18px; font-size: 38px; font-weight: 700; line-height: 1.35; letter-spacing: .01em; }
+  #lp .lead { margin: 0 auto 24px; max-width: 30em; font-size: 15px; color: var(--lp-sub); }
+  #lp .cta { margin: 0 0 16px; }
+  #lp .badge { display: inline-block; line-height: 0; }
+  #lp .badge img { height: 48px; width: auto; }
+  #lp .pills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  #lp .pills li {
+    border: 1px solid var(--lp-line); border-radius: 999px;
+    padding: 5px 14px; font-size: 13px; color: var(--lp-sub);
   }
+  #lp .shot { width: 300px; }
+
+  /* 01〜07 */
+  #lp .feature { padding: 34px 0; text-align: center; }
+  #lp .feature .num { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--lp-navy); letter-spacing: .08em; }
+  #lp .feature h2 { margin: 0 0 14px; font-size: 24px; font-weight: 700; line-height: 1.45; }
+  #lp .feature p.text { margin: 0 auto; max-width: 34em; font-size: 15px; color: var(--lp-sub); }
+  #lp .feature .shot { margin: 24px auto 0; }
 
   /* よくある質問 */
   #lp .faq { padding: 30px 0 10px; }
@@ -209,18 +228,36 @@
   #lp .support p { margin: 0; font-size: 15px; color: var(--lp-sub); }
   #lp .support a { color: var(--ink); font-weight: 700; }
 
+  /* 最後 */
+  #lp .last { padding: 10px 0 34px; text-align: center; }
+  #lp .last .appicon { width: 72px; height: 72px; border-radius: 17px; }
+  #lp .last h2 { margin: 0 0 18px; font-size: 22px; font-weight: 700; }
+
   #lp .policy { margin: 0; padding: 0 20px 10px; text-align: center; font-size: 13px; }
   #lp .policy a { color: var(--lp-sub); }
   #lp .policy .sep { display: inline-block; width: 1.4em; }
 
   @media (min-width: 768px) {
     #lp .site { display: inline; }
-    #lp .fv { padding: 72px 0 40px; }
+    #lp .trouble { padding: 56px 0 44px; }
+    #lp .trouble h2 { font-size: 28px; margin-bottom: 28px; }
+    #lp .trouble ul { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    #lp .trouble li { font-size: 16px; padding: 20px 22px; }
+    #lp .fv { padding: 72px 0 56px; }
     #lp h1 { font-size: 64px; }
+    #lp h1 br { display: none; }
     #lp .lead { font-size: 16px; max-width: 640px; }
-    #lp .can { padding: 40px 0 20px; }
-    #lp .can h2, #lp .faq h2 { font-size: 28px; }
-    #lp .can li { font-size: 17px; }
+    #lp .badge img { height: 54px; }
+    #lp .feature { padding: 56px 0; text-align: left; }
+    #lp .feature .in { display: flex; align-items: center; gap: 56px; }
+    #lp .feature .words { flex: 1 1 50%; }
+    #lp .feature .pic { flex: 1 1 50%; display: flex; justify-content: center; }
+    #lp .feature h2 { font-size: 30px; }
+    #lp .feature p.text { margin-left: 0; }
+    #lp .feature .shot { margin: 0; }
+    #lp .feature.flip .in { flex-direction: row-reverse; }
+    #lp .faq h2 { font-size: 28px; }
+    #lp .last { padding: 10px 0 56px; }
     #lp .faq { padding: 48px 0 20px; }
     #lp .support { padding: 20px 0 56px; }
   }
@@ -236,23 +273,94 @@
     <span class="site">tagc.works</span>
   </div></div>
 
-  <section class="fv"><div class="in">
-    <h1>超ゴミの日</h1>
-    <p class="lead">郵便番号を入れるだけで、お住まいの地区のゴミの日がわかります。前日の夜8時にお知らせします。</p>
-    <!-- ★App Store に出たら、ここにバッジ（kaimono と同じ。CLAUDE.md「ストアのバッジ」。まだ出ていないうちはバッジを置かない）
-    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6844425080"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
-    -->
+  <section class="trouble"><div class="in">
+    <h2>こんな悩み、ありませんか？</h2>
+    <ul>
+      <li>引っ越してきたばかりで、ゴミの日がわからない</li>
+      <li>朝、収集車の音で出し忘れに気づく</li>
+      <li>家族に「今日って何ゴミ？」と何度も聞かれる</li>
+    </ul>
+    <svg class="arrow" width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true">
+      <path d="M2 2l12 12L26 2" stroke="#4A5A6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
   </div></section>
 
-  <section class="can"><div class="in narrow">
-    <h2>できること</h2>
-    <ul>
-      <li>郵便番号から、お住まいの地区のゴミの日がわかります（渋谷区など、収録した地域）</li>
-      <li>ほかの地域は、カレンダーや看板を撮って、写真を見ながら曜日を選ぶだけです</li>
-      <li>ゴミの日の前日の夜8時にお知らせします（朝7時も選べます）</li>
-      <li>月のカレンダーで、年末年始のお休みや月1回のゴミの日もわかります</li>
-      <li>家族にはリンクで送れます（アプリがなくても見られます）</li>
+  <section class="fv"><div class="in">
+    <img class="appicon" src="./lp/icon.png" alt="超シンプルゴミの日のアイコン" width="88" height="88">
+    <p class="appname">超シンプルゴミの日</p>
+    <h1>もう、<br>出し忘れない。</h1>
+    <p class="lead">前日の夜8時に、明日のゴミをひとことでお知らせ。郵便番号から地区を選ぶか、手元のカレンダーを見ながら曜日を選ぶだけで始められます。</p>
+    <!-- ★App Store に出たら、ここと下の「最後」のバッジのコメントを外す（kaimono と同じ。CLAUDE.md「ストアのバッジ」）
+    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6844425080"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+    -->
+    <ul class="pills">
+      <li>アカウント不要</li>
+      <li>前日の夜8時にお知らせ</li>
+      <li>家族に LINE で送れる</li>
     </ul>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">01</p>
+      <h2>郵便番号から、<br>地区を選ぶだけ</h2>
+      <p class="text">収集日の表が入っている地区は、郵便番号を入れて地区を選ぶだけで始められます。アカウントはいりません。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-zip.png" alt="郵便番号を入れる画面" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">02</p>
+      <h2>前日の夜8時に、<br>ひとことだけお知らせ</h2>
+      <p class="text">次の日がゴミの日のときだけ、前日の夜8時にお知らせします。朝7時のお知らせも選べます。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-tonight.png" alt="ホームの画面。次のゴミの日と、今夜8時にお知らせの行" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">03</p>
+      <h2>ほかの地域も、<br>曜日を選ぶだけ</h2>
+      <p class="text">手元のゴミのカレンダーや集積所の看板を撮って、写真を見ながら曜日を選ぶだけ。1分で終わります。撮った写真は、あとで見返せます。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-paper.png" alt="写真を見ながら曜日を選ぶ画面" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">04</p>
+      <h2>月1回のゴミも、<br>いつも見える</h2>
+      <p class="text">「次の不燃ごみの日」が、ホームにいつも出ています。月に1回のゴミも忘れません。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-band.png" alt="ホームの画面。次の不燃ごみの日" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">05</p>
+      <h2>家族は、<br>アプリなしで見られる</h2>
+      <p class="text">LINE で送ったリンクを開くだけで、家族もブラウザでゴミの日を見られます。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-web.png" alt="家族がブラウザで開いたゴミの日のページ" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature flip"><div class="in">
+    <div class="words">
+      <p class="num">06</p>
+      <h2>年末年始の休みも、<br>カレンダーでわかる</h2>
+      <p class="text">月のカレンダーで、先の予定を確かめられます。年末年始の休みも、表が入っている地区は自治体の表どおりに出します。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-calendar.png" alt="12月の月のカレンダー" width="300" height="597"></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">07</p>
+      <h2>ホーム画面で、<br>次のゴミの日</h2>
+      <p class="text">ウィジェットで、アプリを開かずに次のゴミの日がわかります。</p>
+    </div>
+    <div class="pic"><img class="shot" src="./lp/lp-widget.png" alt="ホーム画面のウィジェット" width="300" height="597"></div>
   </div></section>
 
   <section class="faq"><div class="in narrow">
@@ -280,6 +388,14 @@
       <a href="mailto:hey@tagc.works">hey@tagc.works</a><br>
       アプリのメニューの「お問い合わせ」からもメールを送れます。</p>
     </div>
+  </div></section>
+
+  <section class="last"><div class="in">
+    <img class="appicon" src="./lp/icon.png" alt="" width="72" height="72">
+    <h2>超シンプルゴミの日</h2>
+    <!-- ★App Store に出たら、コメントを外す
+    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6844425080"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+    -->
   </div></section>
 
   <p class="policy"><a href="./privacy.html">プライバシーポリシー</a><span class="sep"> </span><a href="./terms.html">利用規約</a></p>
@@ -862,6 +978,35 @@ var GomiCore = (function () {
   window.addEventListener("resize", function () { stackIfAnyWraps(document.getElementById("upcoming")); });
 })();
 </script>
+<!-- SERIES:START このブロックは tools/build_series.py が tools/series.json から差し込みます。ページ側で手を入れないこと -->
+<aside class="tagc-series" aria-label="超シンプルシリーズ">
+<style>
+/* ページ側の .name / .link / .row などに巻き込まれないよう、クラスは ts- で始める */
+html.is-list .tagc-series{display:none}
+.tagc-series{margin:40px 0 0;border-top:1px solid #E6E2DA;color:#2F2E2C;line-height:1.7;text-align:center}
+.tagc-series .ts-in{max-width:560px;margin:0 auto;padding:32px 20px 4px}
+.tagc-series .ts-brand{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:700}
+.tagc-series .ts-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#4A5A6A;color:#fff;font-size:12px}
+.tagc-series .ts-lead{margin:10px 0 0;font-size:15px;color:#6B6862}
+.tagc-series .ts-apps{list-style:none;margin:20px 0 0;padding:0;text-align:left}
+.tagc-series .ts-apps li{margin:0;border-top:1px solid #E6E2DA}
+.tagc-series .ts-apps li:last-child{border-bottom:1px solid #E6E2DA}
+.tagc-series .ts-app{display:flex;align-items:center;gap:14px;padding:12px 0;color:inherit;text-decoration:none}
+.tagc-series .ts-app img{flex:none;width:48px;height:48px;border-radius:11px;margin:0}
+.tagc-series .ts-name{display:block;font-size:15px;font-weight:700}
+.tagc-series .ts-catch{display:block;font-size:13px;color:#6B6862}
+.tagc-series .ts-more{display:inline-block;margin:18px 0 0;font-size:14px;font-weight:700;color:#4A5A6A;text-underline-offset:.25em}
+</style>
+<div class="ts-in">
+<p class="ts-brand"><span class="ts-mark">超</span>超シンプルシリーズ</p>
+<p class="ts-lead">よく使うアプリから、いらないものを引きました。</p>
+<ul class="ts-apps">
+<li><a class="ts-app" href="../kaimono/"><img src="../kaimono/lp/icon.png" alt="" width="48" height="48"><span><span class="ts-name">超シンプル買い物リスト</span><span class="ts-catch">頼んだもの、LINEで送るだけ</span></span></a></li>
+</ul>
+<a class="ts-more" href="../simple/">シリーズのアプリを見る →</a>
+</div>
+</aside>
+<!-- SERIES:END -->
 <!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
 <footer class="tagc-footer">
 <style>

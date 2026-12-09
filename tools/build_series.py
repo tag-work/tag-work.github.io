@@ -42,6 +42,7 @@ ANCHOR = "<!-- FOOTER:START"
 TARGETS = [
     ("kaimono/index.html",   "kaimono"),
     ("mochimono/index.html", "mochimono"),
+    ("gomi/index.html",      "gomi"),
 ]
 
 BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
