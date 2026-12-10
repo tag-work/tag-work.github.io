@@ -21,6 +21,6 @@
     "catch": "前日の夜8時に、ゴミの日をお知らせ",
     "icon": "gomi/lp/icon.png",
     "lp": "gomi/",
-    "released": false
+    "released": true
   }
 ]
