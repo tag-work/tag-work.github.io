@@ -13,7 +13,7 @@
     "catch": "お便りを撮るだけで、持ち物リスト",
     "icon": "mochimono/lp/icon.png",
     "lp": "mochimono/",
-    "released": false
+    "released": true
   },
   {
     "id": "gomi",
