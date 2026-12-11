@@ -64,6 +64,9 @@ TARGETS = [
     ("tag-work.github.io/gomi/index.html",           "append"),
     ("tag-work.github.io/gomi/privacy.html",         "append"),
     ("tag-work.github.io/gomi/terms.html",           "append"),
+    ("tag-work.github.io/finish/index.html",         "append"),
+    ("tag-work.github.io/finish/privacy.html",       "append"),
+    ("tag-work.github.io/finish/terms.html",         "append"),
     ("tag-work.github.io/index.html",                "append"),
 ]
 
