@@ -225,6 +225,35 @@ google.com, pub-7791812422300435, DIRECT, f08c47fec0942fa0
 **★デベロッパサイトのURLは、App Store Connect の「マーケティングURL」で決まります。**
 ★`itunes.apple.com/lookup?id=<appID>` の `sellerUrl` で、**外から確かめられます。**
 
+## finish/（完走ログ）
+
+完走ログ（iOS アプリ）の紹介ページ。`index.html` / `privacy.html` / `terms.html` と `lp/` の画像。
+
+### お知らせのファイル `finish/hitokoto.json`（2026-12-14）
+
+アプリの「このアプリについて」は `https://tagc.works/finish/hitokoto.json` を読み、
+お知らせや PR を吹き出しに出す（アプリの Step 4j-13）。**お知らせが無いときは `{"items": []}`**
+（アプリはいつものひとことを出す）。JSON にはコメントが書けないので、形はここに書く。
+
+```
+{"items": [
+  {
+    "id":    "2027-01-guide",          文字
+    "text":  "お知らせの本文",           120字まで
+    "link":  {"title": "使い方を見る",   30字まで
+              "url":   "https://..."},  https だけ
+    "pr":    false,                     true なら PR の札が付く
+    "from":  "2027-01-01",              YYYY-MM-DD。この日から出す
+    "until": "2027-01-31"               YYYY-MM-DD。この日まで出す
+  }
+]}
+```
+
+- `items` は配列。**先頭の1件が出る**
+- 書き換えたら JSON として読めるか確かめてから出す（`python3 -m json.tool finish/hitokoto.json`）
+- **privacy.html の「通信」と「送っているもの」に、このファイルを読むこと・押されたお知らせの番号を送ることを書いてある。**
+  送るものを増やすなら privacy も直す
+
 ## 書かないこと
 
 - 会社名・本名は出さない。クレジットは `tagc`
