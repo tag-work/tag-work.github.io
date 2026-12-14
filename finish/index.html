@@ -55,6 +55,8 @@
   /* 中身の幅（スマホは左右 22px） */
   #lp .in { max-width: 1120px; margin: 0 auto; padding: 0 22px; box-sizing: content-box; }
   #lp .pc { display: none; }
+  /* 画面には出さず、スクリーンリーダーと検索エンジンにだけ見せる（visually-hidden の決まった書き方） */
+  #lp .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
   /* スマホの枠（★画像には焼き込まず、CSS で描く） */
   #lp .phone {
@@ -420,6 +422,9 @@
     <p class="answer">完走ログなら、写真を撮るだけで解決</p>
     <p class="down" aria-hidden="true">▼</p>
   </div></section>
+
+  <!-- 特長 01〜07 の h3 を「こんな悩み」の下にぶら下げないための、見えない h2 -->
+  <h2 class="vh">完走ログでできること</h2>
 
   <section class="feature"><div class="in">
     <div class="words">
