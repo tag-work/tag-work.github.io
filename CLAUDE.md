@@ -52,6 +52,18 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   読みものページには共通フッターが無いので、**`build_pages.py` が自分の `<footer>` の直前に空のマーカーを出し**、そこへ入れる。
   印刷には出さない（帯の `@media print`）。
   **★★流す順番は `build_pages.py` → `build_series.py` → `build_footer.py`**（build_pages.py を流すと読みものページの帯は空に戻る）
+  **★gomi/ の区・町のページにも出す**（2026-12-15）：`gomi/<区>/` と `gomi/<区>/<町>/` を glob で拾い、self_id は `"gomi"`（超ゴミの日自身なので帯に並べない）。
+- `gomi/<区>/`（14本）・`gomi/<区>/<町>/`（494本）・`gomi/town.js` — 超ゴミの日の**区・町のページ**（2026-12-15）。**手で編集しない。すべて `gomi/tools/build_pages.py` の生成物**。
+  データの源は `../Gomi/Data/`（131xx-*.json・municipalities.json）、町名の読みは `../Gomi/Tools/postal/utf_ken_all.csv`。アプリのデータを直したら流し直すだけでそろう。
+  `gomi/index.html` の「地域から探す」（`<!-- AREAS:START -->` 〜 `<!-- AREAS:END -->`）と、sitemap.xml の `/gomi/<区>/` `/gomi/<区>/<町>/` の行もこれが入れ直す。
+  `town.js` の前半は `gomi/index.html` の `<script id="gomi-core">` の写し。**GomiCore を直して index.html を直したら、これも流し直す**。
+  町の URL（ローマ字）は公開後は変えない。テストは `python3 gomi/tools/test_build_pages.py`。
+  ```bash
+  python3 gomi/tools/build_pages.py
+  python3 tools/build_series.py     # ★この順番で（2026-12-15）
+  python3 tools/build_footer.py
+  ```
+  共通フッターは build_pages.py が `tools/footer.html` から直接入れる（build_footer.py の対象には入れていない）。**footer.html を直したら gomi の build_pages.py も流す**。
 - **★★push は `tag-work` アカウントで**（2026-09-06 に踏みました）── `gh` のアクティブアカウントが
   `tagc-unlog` になっていると、**`tag-work/tag-work.github.io` への書き込みで 403** になります。
   `gh auth switch` で `tag-work` に切り替えてから push し、**終わったら元に戻すこと**。

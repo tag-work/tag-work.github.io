@@ -31,12 +31,17 @@
   - hannya/ の読みものページ全部 ── hannya/tools/build_pages.py の出力を glob で拾う（増えても自動で入る）。
     読みものページには共通フッターが無いので、build_pages.py が footer の直前に
     空のマーカー <!-- SERIES:START --><!-- SERIES:END --> を出し、ここで中身を入れる
+  - gomi/ の区・町のページ全部（2026-12-15）── gomi/tools/build_pages.py の出力を glob で拾う。
+    超ゴミの日自身のページなので self_id は "gomi"（帯に超ゴミの日を並べない）。ひとことは LEAD_SERIES
 
 ★流す順番（読みものページを作り直したとき）:
 
   python3 tag-work.github.io/hannya/tools/build_pages.py   # 読みものページを作る（帯は空に戻る）
   python3 tag-work.github.io/tools/build_series.py         # 帯を入れる
   python3 tag-work.github.io/tools/build_footer.py         # 共通フッターを入れる
+
+  gomi/ の区・町のページも同じ順（gomi/tools/build_pages.py → build_series.py → build_footer.py）。
+  gomi の build_pages.py は、すでにある帯の中身を引き継ぐので、それだけを流し直しても帯は消えない
 """
 
 import html
@@ -67,21 +72,28 @@ TARGETS = [
     ("yasumidori/index.html", None),
 ]
 
-# hannya/tools/build_pages.py が作る読みものページ（hannya/<記事>/ と hannya/butsuzo/<仏さま>/）。
+# build_pages.py が作るページ（glob, そのページのアプリ id）。
+#   hannya/tools/build_pages.py → 読みものページ（hannya/<記事>/ と hannya/butsuzo/<仏さま>/）。シリーズの外
+#   gomi/tools/build_pages.py   → 区・町のページ（gomi/<区>/ と gomi/<区>/<町>/）。超ゴミの日自身なので "gomi"（2026-12-15）
 # 空のマーカーが入っている前提なので、無ければ「先に build_pages.py を流す」で止める
-GENERATED_GLOBS = ["hannya/*/index.html", "hannya/*/*/index.html"]
+GENERATED_GLOBS = [
+    ("hannya/*/index.html",   None,   "hannya/tools/build_pages.py"),
+    ("hannya/*/*/index.html", None,   "hannya/tools/build_pages.py"),
+    ("gomi/*/index.html",     "gomi", "gomi/tools/build_pages.py"),
+    ("gomi/*/*/index.html",   "gomi", "gomi/tools/build_pages.py"),
+]
 
 
-def targets() -> list[tuple[str, str | None, bool]]:
-    """(パス, self_id, 生成ページか) の一覧。"""
-    out = [(p, s, False) for p, s in TARGETS]
+def targets() -> list[tuple[str, str | None, str | None]]:
+    """(パス, self_id, 生成ページなら作ったスクリプト) の一覧。"""
+    out = [(p, s, None) for p, s in TARGETS]
     seen = {p for p, _ in TARGETS}
-    for g in GENERATED_GLOBS:
+    for g, self_id, script in GENERATED_GLOBS:
         for f in sorted(SITE.glob(g)):
             p = f.relative_to(SITE).as_posix()
             if p not in seen:
                 seen.add(p)
-                out.append((p, None, True))
+                out.append((p, self_id, script))
     return out
 
 BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
@@ -188,7 +200,7 @@ def main() -> int:
                 raise SystemExit(f"{page}: SERIES:START はあるのに SERIES:END が無い")
             out = BLOCK_RE.sub(lambda _: block, src, count=1)
         elif generated:
-            raise SystemExit(f"{page}: 空の SERIES マーカーが無い。先に hannya/tools/build_pages.py を流す")
+            raise SystemExit(f"{page}: 空の SERIES マーカーが無い。先に {generated} を流す")
         else:
             if src.count(ANCHOR) != 1:
                 raise SystemExit(f"{page}: 共通フッター（FOOTER:START）が1つ見つからない。先に build_footer.py を流す")
