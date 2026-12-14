@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <!-- ★完走ログの紹介ページ（App Store のサポート URL を兼ねる）。2026-12-13 に作り直し。
      手本は Claude outputs/finish-web/lp-v2/lp-mock.html（ストアのスクショ第3版と同じ深緑・言葉・画面）。
-     並び：ヘッダー → ファーストビュー → こんな悩み → 特長 01〜07 → 記録は、あなたの手もとに → よくある質問 → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
+     並び：ヘッダー → ファーストビュー → 完走ログとは → こんな悩み → 特長 01〜07 → 記録は、あなたの手もとに → よくある質問 → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
      768px でスマホ（1列・特長は文→画面）と PC（左右交互）を切り替える。
      ★完走ログは「超シンプルシリーズ」ではない ── 「超」マーク・シリーズの帯は入れない。
      ★「無料」「広告なし」「値段」「Android」と他社の名前は書かない -->
-<title>完走ログ｜紙の完走証を、アプリで記録しよう</title>
+<title>完走ログ｜マラソン・トレランの完走証を写真で記録</title>
 <meta name="description" content="完走証の写真を撮るだけで、大会名・タイム・順位を読み取ります。箱にたまった完走証が、アプリの中ですっきり並びます。">
 <link rel="canonical" href="https://tagc.works/finish/">
 <link rel="icon" href="./lp/icon.png">
@@ -105,6 +105,12 @@
   #lp .hero .f1 { left: -18px; top: 110px; }
   #lp .hero .f2 { right: -16px; top: 280px; }
 
+  /* 完走ログとは（AI 検索が引ける短い説明。白地で控えめに） */
+  #lp .about { background: #fff; padding: 44px 0; }
+  #lp .about .in { max-width: 800px; }
+  #lp .about h2 { text-align: center; font-size: 22px; font-weight: 900; line-height: 1.6; }
+  #lp .about p { margin-top: 14px; font-size: 15px; line-height: 1.9; color: var(--sub); }
+
   /* こんな悩み */
   #lp .trouble { background: var(--cream); padding: 48px 0; text-align: center; }
   #lp .trouble h2 { font-size: 22px; font-weight: 900; line-height: 1.6; }
@@ -120,7 +126,7 @@
   #lp .feature { background: #fff; padding: 48px 0; }
   #lp .feature.alt { background: var(--cream); }
   #lp .feature .num { font-family: var(--num); font-weight: 800; font-size: 15px; line-height: 1.6; color: #8A6A0E; }
-  #lp .feature h2 { margin-top: 8px; font-size: 25px; line-height: 1.35; font-weight: 900; }
+  #lp .feature h3 { margin-top: 8px; font-size: 25px; line-height: 1.35; font-weight: 900; }
   #lp .feature .text { margin-top: 18px; font-size: 15px; line-height: 1.85; color: var(--sub); }
   #lp .feature .pic { display: flex; justify-content: center; margin-top: 28px; }
   #lp .feature .tag { font-size: 13px; }
@@ -199,6 +205,10 @@
     #lp .hero .f1 { left: -70px; top: 150px; }
     #lp .hero .f2 { right: -60px; top: 330px; }
 
+    #lp .about { padding: 64px 0; }
+    #lp .about h2 { font-size: 30px; }
+    #lp .about p { margin-top: 18px; font-size: 16px; }
+
     #lp .trouble { padding: 72px 0; }
     #lp .trouble h2 { font-size: 30px; }
     #lp .trouble ul { flex-direction: row; gap: 20px; margin-top: 32px; }
@@ -210,7 +220,7 @@
     #lp .feature .words { flex: 1; min-width: 0; }
     #lp .feature.alt .in { flex-direction: row-reverse; }
     #lp .feature .num { font-size: 18px; }
-    #lp .feature h2 { font-size: 36px; }
+    #lp .feature h3 { font-size: 36px; }
     #lp .feature .text { font-size: 16px; }
     #lp .feature .tag { font-size: 14px; }
     #lp .feature .pic { margin-top: 0; flex: none; }
@@ -248,9 +258,122 @@
     #lp .hero .f1 { left: -40px; }
     #lp .hero .f2 { right: -24px; }
     #lp .feature .in { gap: 56px; }
-    #lp .feature h2 { font-size: 30px; }
+    #lp .feature h3 { font-size: 30px; }
   }
 </style>
+<!-- ★構造化データ（AI 検索・検索結果向け）。FAQ は下の「よくある質問」と一字一句同じにする（直したら両方）。
+     ★App Store に出てバッジのコメントを外すときに、MobileApplication に downloadUrl と sameAs（App Store の URL）を足す。offers は入れない -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "完走ログ",
+  "operatingSystem": "iOS",
+  "applicationCategory": "HealthApplication",
+  "inLanguage": "ja",
+  "url": "https://tagc.works/finish/",
+  "image": "https://tagc.works/finish/lp/icon-512.png",
+  "description": "完走ログは、マラソンやトレイルランニングの大会でもらった完走証を、写真から読み取って記録する iPhone のアプリです。大会名・日付・種目・タイム・順位を読み取り、自己ベスト、走った都道府県、これまでのレースの記録をまとめて見られます。",
+  "featureList": [
+    "完走証の写真から、自動で読み取り",
+    "ワークアウトも写真も、自動で入る",
+    "自己ベストは、金の額縁でお祝い",
+    "これまでのレースを、振り返れる",
+    "走った都道府県が、ひと目でわかる",
+    "これから走るレースも、いっしょに",
+    "レースの記録を、1枚の画像でシェア"
+  ],
+  "publisher": {
+    "@type": "Organization",
+    "name": "tagc.works",
+    "url": "https://tagc.works/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "うまく読み取れないときは？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "完走証の全体が入るように撮ってください。手書きや色あせた完走証は読み取れないことがあります。読めなかった欄は、確認の画面でその場で直せます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ウォッチを持っていなくても使えますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "使えます。完走証だけで記録できます。ワークアウトがあるときだけ、コースや獲得標高が足されます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "昔の完走証をまとめて入れられますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "写真をまとめて選ぶと、1件ずつ確かめながら入れられます。続けて撮ったスクリーンショットは、同じレースならまとめます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "データはどこに保存されますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "この iPhone と、ご自身の iCloud です。開発者が中身を見ることはありません。ワークアウトの情報は iPhone のヘルスケアから読むだけで、iCloud にも保存しません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "どんなレースの記録に使えますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "フルマラソン・ハーフマラソン・10km などのロードレースと、ウルトラを含むトレイルランニングのレースに使えます。完走証が手もとにない大会も、大会名と日付から入れられます。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "自己ベストはどう決まりますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ロードは種目ごとのタイム、トレイルは距離・獲得標高・順位から、アプリが自動で決めます。更新したときは、金の額縁でお祝いします。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "iPhone を替えても記録は残りますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "同じ Apple アカウントでサインインした iPhone なら、iCloud から記録が戻ります。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "tagc.works",
+      "item": "https://tagc.works/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "完走ログ",
+      "item": "https://tagc.works/finish/"
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <main id="lp">
@@ -282,6 +405,11 @@
     </div>
   </div></section>
 
+  <section class="about"><div class="in">
+    <h2>完走ログとは</h2>
+    <p>完走ログは、マラソンやトレイルランニングの大会でもらった完走証を、写真から読み取って記録する iPhone のアプリです。大会名・日付・種目・タイム・順位を読み取り、自己ベスト、走った都道府県、これまでのレースの記録をまとめて見られます。記録は iPhone とご自身の iCloud に保存され、アカウント登録はいりません。</p>
+  </div></section>
+
   <section class="trouble"><div class="in">
     <h2>こんな悩み、ありませんか？</h2>
     <ul>
@@ -296,7 +424,7 @@
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">01</p>
-      <h2>完走証の写真から、<br>自動で読み取り</h2>
+      <h3>完走証の写真から、<br>自動で読み取り</h3>
       <p class="text">完走証を撮るか、写真・PDF・リザルトのスクリーンショットを選ぶだけ。大会名・日付・タイム・順位を読み取ります。違っていたら、確認の画面でその場で直せます。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>昔の完走証もまとめて</span>
@@ -309,7 +437,7 @@
   <section class="feature alt"><div class="in">
     <div class="words">
       <p class="num">02</p>
-      <h2>ワークアウトも写真も、<br>自動で入る</h2>
+      <h3>ワークアウトも写真も、<br>自動で入る</h3>
       <p class="text">その日のワークアウトがあれば、コース・獲得標高・ペース・1km ごとのラップを。その日に撮った写真も自動で並びます。ウォッチがなくても、完走証だけで始められます。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ワークアウトから自動</span>
@@ -333,7 +461,7 @@
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">03</p>
-      <h2>自己ベストは、<br>金の額縁でお祝い</h2>
+      <h3>自己ベストは、<br>金の額縁でお祝い</h3>
       <p class="text">マラソンはタイム、トレイルは距離・獲得標高・順位。自己ベストには金の額縁がつき、いつ自己ベストを出したかがひと目でわかります。前回から何分縮めたかも。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ベストを自動で判定</span>
@@ -345,7 +473,7 @@
   <section class="feature alt"><div class="in">
     <div class="words">
       <p class="num">04</p>
-      <h2>これまでのレースを、<br>振り返れる</h2>
+      <h3>これまでのレースを、<br>振り返れる</h3>
       <p class="text">完走したレースの数・走った距離・獲得標高を、年ごとのグラフに。フルマラソンとトレイルのベストの移り変わりも見られます。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>完走証から自動で集計</span>
@@ -357,7 +485,7 @@
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">05</p>
-      <h2>走った都道府県が、<br>ひと目でわかる</h2>
+      <h3>走った都道府県が、<br>ひと目でわかる</h3>
       <p class="text">走った都道府県を地図に塗っていきます。まだ塗れていない県を見ていると、次のレース選びが楽しくなります。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>大会の場所で自動で塗る</span>
@@ -369,7 +497,7 @@
   <section class="feature alt"><div class="in">
     <div class="words">
       <p class="num">06</p>
-      <h2>これから走るレースも、<br>いっしょに</h2>
+      <h3>これから走るレースも、<br>いっしょに</h3>
       <p class="text">大会名で探して入れるだけ。次のレースまであと何日かと、気になる大会のエントリーの受付開始・締切の前日にお知らせします。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>大会名で探して入れるだけ</span>
@@ -382,7 +510,7 @@
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">07</p>
-      <h2>レースの記録を、<br>1枚の画像でシェア</h2>
+      <h3>レースの記録を、<br>1枚の画像でシェア</h3>
       <p class="text">完走証とタイムを1枚の画像に。投稿用とストーリーズ用を選べます。背景をその日の写真にもできます。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ワンタップで画像に</span>
@@ -427,6 +555,18 @@
     <div class="qa">
       <h3><span class="q">Q</span>データはどこに保存されますか？</h3>
       <p>この iPhone と、ご自身の iCloud です。開発者が中身を見ることはありません。ワークアウトの情報は iPhone のヘルスケアから読むだけで、iCloud にも保存しません。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>どんなレースの記録に使えますか？</h3>
+      <p>フルマラソン・ハーフマラソン・10km などのロードレースと、ウルトラを含むトレイルランニングのレースに使えます。完走証が手もとにない大会も、大会名と日付から入れられます。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>自己ベストはどう決まりますか？</h3>
+      <p>ロードは種目ごとのタイム、トレイルは距離・獲得標高・順位から、アプリが自動で決めます。更新したときは、金の額縁でお祝いします。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>iPhone を替えても記録は残りますか？</h3>
+      <p>同じ Apple アカウントでサインインした iPhone なら、iCloud から記録が戻ります。</p>
     </div>
   </div></section>
 
