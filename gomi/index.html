@@ -979,13 +979,16 @@ var GomiCore = (function () {
 <style>
 /* ページ側の .name / .link / .row などに巻き込まれないよう、クラスは ts- で始める */
 html.is-list .tagc-series{display:none}
-.tagc-series{margin:40px 0 0;border-top:1px solid #E6E2DA;color:#2F2E2C;line-height:1.7;text-align:center}
+@media print{.tagc-series{display:none!important}}
+/* 各ページの footer{} ・ p{} ・ li{} などに巻き込まれないよう、背景・文字色・余白は帯の側で明示する */
+.tagc-series{margin:40px 0 0;padding:0;border:0;border-top:1px solid #E6E2DA;background:none;color:#2F2E2C;font-size:16px;line-height:1.7;text-align:center}
 .tagc-series .ts-in{max-width:560px;margin:0 auto;padding:32px 20px 4px}
 .tagc-series .ts-brand{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:700}
 .tagc-series .ts-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:#4A5A6A;color:#fff;font-size:12px}
 .tagc-series .ts-lead{margin:10px 0 0;font-size:15px;color:#6B6862}
+.tagc-series .ts-top{margin:0 0 10px}
 .tagc-series .ts-apps{list-style:none;margin:20px 0 0;padding:0;text-align:left}
-.tagc-series .ts-apps li{margin:0;border-top:1px solid #E6E2DA}
+.tagc-series .ts-apps li{margin:0;padding:0;background:none;border:0;border-radius:0;border-top:1px solid #E6E2DA;font-size:inherit;color:inherit;list-style:none}
 .tagc-series .ts-apps li:last-child{border-bottom:1px solid #E6E2DA}
 .tagc-series .ts-app{display:flex;align-items:center;gap:14px;padding:12px 0;color:inherit;text-decoration:none}
 .tagc-series .ts-app img{flex:none;width:48px;height:48px;border-radius:11px;margin:0}

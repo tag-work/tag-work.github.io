@@ -41,11 +41,17 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   広く書いていて、誤りでした**（CC が気づいて報告 ── ★指示より実物のほうが正しかった例）
 - `tools/series.json` ／ `tools/build_series.py` — **超シンプルシリーズの帯**（2026-12-05）。
   各LPのフッターのすぐ上の `<!-- SERIES:START -->` 〜 `<!-- SERIES:END -->` に差し込む（作りは build_footer.py と同じ。冪等・`--check` あり）。
-  対象は `kaimono/index.html` と `mochimono/index.html`。**`simple/` には入れない**（ページ自体がシリーズの紹介）。
+  対象は `kaimono/index.html`・`mochimono/index.html`・`gomi/index.html`（シリーズの LP）。**`simple/` には入れない**（ページ自体がシリーズの紹介）。
   帯には `released: true` のアプリのうち**そのページ自身以外**を並べる。0件なら1行とシリーズへのリンクだけ。
   **アプリを公開したら `released` を true にして流し直す**（アイコンか LP が無いとエラーで止まる。mochimono のアイコンは `mochimono/lp/icon.png`）。
   kaimono のブラウザ版（`html.is-list`）では帯を隠す。帯のクラスは `ts-` で始める（kaimono の `.name` などとぶつけない）。
   シリーズの言葉（2026-12-05 田口さん決定）：見出し「よく使うアプリから、いらないものを引きました。」／約束「登録しない・迷わない・邪魔されない」。**「広告なし」とは書かない**
+  **★シリーズの外のページにも出す**（2026-12-14）：`hannya/index.html`・`yasumidori/index.html`・**hannya/ の読みものページ38本**。
+  ここでは self_id なしでシリーズを全部並べ、先頭のひとことは「同じ作者の、毎日使うアプリ」（上の見出しの文は出さない）。
+  文言は `build_series.py` の `LEAD_SERIES` ／ `LEAD_OTHER` の1か所。読みものページは `build_pages.py` の出力を glob で拾うので、ページが増えても自動で入る。
+  読みものページには共通フッターが無いので、**`build_pages.py` が自分の `<footer>` の直前に空のマーカーを出し**、そこへ入れる。
+  印刷には出さない（帯の `@media print`）。
+  **★★流す順番は `build_pages.py` → `build_series.py` → `build_footer.py`**（build_pages.py を流すと読みものページの帯は空に戻る）
 - **★★push は `tag-work` アカウントで**（2026-09-06 に踏みました）── `gh` のアクティブアカウントが
   `tagc-unlog` になっていると、**`tag-work/tag-work.github.io` への書き込みで 403** になります。
   `gh auth switch` で `tag-work` に切り替えてから push し、**終わったら元に戻すこと**。
@@ -60,6 +66,8 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
 
 ```bash
 python3 hannya/tools/build_pages.py
+python3 tools/build_series.py     # ★この順番で（2026-12-14）。build_pages.py で空に戻った帯を入れ直す
+python3 tools/build_footer.py
 ./deploy.sh top "..."
 ```
 

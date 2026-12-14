@@ -444,7 +444,11 @@ def related(current, up="../"):
 
 
 def foot(up="../"):
-    return f"""<footer><div class="wrap">
+    # 超シンプルシリーズの帯の置き場所（空のマーカー）。中身は tools/build_series.py が差し込む。
+    # 読みものページには共通フッター（FOOTER:START）が無いので、ページの footer の直前に置く。
+    # 手順は build_pages.py → build_series.py → build_footer.py の順（ここで再生成すると帯は空に戻る）
+    return f"""<!-- SERIES:START --><!-- SERIES:END -->
+<footer><div class="wrap">
   <div class="links">
     <a href="{up}">毎日般若心経について</a>
     <a href="{up}privacy.html">プライバシーポリシー</a>
