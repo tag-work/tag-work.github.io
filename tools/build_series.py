@@ -26,7 +26,8 @@
 対象（2026-12-14 に広げた）:
 
   - シリーズの LP（kaimono / mochimono / gomi）── 自分以外を並べる。ひとことは LEAD_SERIES
-  - 同じ作者のほかのページ（hannya/index.html・yasumidori/index.html）── self_id は None。
+  - 同じ作者のほかのページ（hannya/index.html）── self_id は None。
+    （yasumidori/index.html は 2026-12-16 に配信終了のお知らせに置きかえたので外した）
     シリーズを全部並べ、先頭のひとことは LEAD_OTHER（LEAD_SERIES は出さない）
   - hannya/ の読みものページ全部 ── hannya/tools/build_pages.py の出力を glob で拾う（増えても自動で入る）。
     読みものページには共通フッターが無いので、build_pages.py が footer の直前に
@@ -69,7 +70,6 @@ TARGETS = [
     ("mochimono/index.html",  "mochimono"),
     ("gomi/index.html",       "gomi"),
     ("hannya/index.html",     None),
-    ("yasumidori/index.html", None),
 ]
 
 # build_pages.py が作るページ（glob, そのページのアプリ id）。

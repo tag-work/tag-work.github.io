@@ -46,7 +46,7 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   **アプリを公開したら `released` を true にして流し直す**（アイコンか LP が無いとエラーで止まる。mochimono のアイコンは `mochimono/lp/icon.png`）。
   kaimono のブラウザ版（`html.is-list`）では帯を隠す。帯のクラスは `ts-` で始める（kaimono の `.name` などとぶつけない）。
   シリーズの言葉（2026-12-05 田口さん決定）：見出し「よく使うアプリから、いらないものを引きました。」／約束「登録しない・迷わない・邪魔されない」。**「広告なし」とは書かない**
-  **★シリーズの外のページにも出す**（2026-12-14）：`hannya/index.html`・`yasumidori/index.html`・**hannya/ の読みものページ54本**（2026-12-15 時点）。
+  **★シリーズの外のページにも出す**（2026-12-14）：`hannya/index.html`・**hannya/ の読みものページ54本**（2026-12-15 時点）。
   ここでは self_id なしでシリーズを全部並べ、先頭のひとことは「同じ作者の、毎日使うアプリ」（上の見出しの文は出さない）。
   文言は `build_series.py` の `LEAD_SERIES` ／ `LEAD_OTHER` の1か所。読みものページは `build_pages.py` の出力を glob で拾うので、ページが増えても自動で入る。
   読みものページには共通フッターが無いので、**`build_pages.py` が自分の `<footer>` の直前に空のマーカーを出し**、そこへ入れる。
@@ -68,6 +68,9 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   `tagc-unlog` になっていると、**`tag-work/tag-work.github.io` への書き込みで 403** になります。
   `gh auth switch` で `tag-work` に切り替えてから push し、**終わったら元に戻すこと**。
   **★403 が出たら、まずアカウントを疑う**（★権限やトークンの期限ではありませんでした）
+- `yasumidori/` — やすみどり（iOS）。**2026-12-16 配信終了。** 紹介ページ（`index.html`）は配信終了のお知らせに置きかえ、noindex（canonical なし・自動転送なし）。
+  privacy・terms は既存の利用者と課金（広告非表示・チップ）のため残す。トップの一覧・sitemap の `/yasumidori/`・`build_series.py` の対象からは外した
+  （共通フッターは `build_footer.py` で引き続き入れる）。画像と `app-ads.txt` はそのまま置いてある
 - `app-ads.txt` — AdMob用。毎日般若心経のストア掲載URLがこのドメインなので、
   ドメイン直下に置く必要がある。**消さない**
 
