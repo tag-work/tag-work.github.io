@@ -9,12 +9,15 @@
 流し直すだけで Web 側も揃う。ここで文言を書き足さない。
 （散文しか持ちようがないページ＝唱え方・覚え方・写経・とは・用語集だけ例外で、
 　その原稿はこのファイルの下半分に定数として置いてある）
+要約（SUMMARY）・「このページについて」（ABOUT_*）も定数。日付は MODIFIED（本文を直したら上げる）。
 
 出力:
   hannya/towa/            般若心経とは（成立・歴史・宗派）
   hannya/zenbun/          全文（ふりがな・現代語訳つき）
+  hannya/insatsu/         全文（ふりがな付き・印刷用 A4 縦書き）
   hannya/imi/             意味（9つの場面）
   hannya/yougo/           用語集
+  hannya/yougo/<slug>/    言葉ごとのページ（用語集の15語。URL は TERM_SLUG）
   hannya/tonaekata/       唱え方
   hannya/oboekata/        覚え方
   hannya/shakyo/          写経
@@ -22,7 +25,7 @@
   hannya/butsuzo/<slug>/  仏さま30体の個別ページ
   ../sitemap.xml          /hannya/ 配下のURLを入れ直す
 """
-import json, os, re, sys
+import json, os, re, subprocess, sys
 
 HANNYA  = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # .../hannya
 SITE    = os.path.dirname(HANNYA)                                       # .../tag-work.github.io
@@ -36,6 +39,47 @@ PLAY     = "https://play.google.com/store/apps/details?id=work.tagc.hannya"
 # 読みものページに AdSense を出すかどうか。お経の本文の横に広告を並べたくないので既定はオフ。
 ADS = False
 ADS_CLIENT, ADS_SLOT = "ca-pub-7791812422300435", "5102407537"
+
+# 本文を直したら上げる。Article の dateModified・「このページについて」の更新日・sitemap の <lastmod> になる。
+# datePublished は、そのページの index.html が最初に commit された日を git から読む（まだ無ければ MODIFIED）。
+MODIFIED = "2026-12-15"
+
+ORG = {"@type": "Organization", "name": "tagc.works", "url": "https://tagc.works/"}
+
+# 各ページの h1 のすぐ下に出す「要約」（2026-12-15 田口さんの原稿。言い回しを変えるときは田口さんに確かめる）。
+# meta description・og:description もこれにそろえる（120字をこえるときは1文目だけ）。
+SUMMARY = {
+    "towa/": ("般若心経は、正式には「摩訶般若波羅蜜多心経」といい、本文およそ262文字の短いお経です。"
+              "観音さま（観自在菩薩）が弟子の舎利子に「空（くう）」の智慧を説く内容で、"
+              "7世紀に玄奘三蔵が漢訳したものと伝えられ、日本では多くの宗派で読まれています。"),
+    "zenbun/": ("般若心経の全文（およそ262文字）を、漢字一字ずつのふりがなと現代語訳つきで掲載しています。"
+                "冒頭は「観自在菩薩（かんじざいぼさつ）」、結びは「羯諦羯諦（ぎゃーてい ぎゃーてい）」の真言です。"),
+    "imi/": ("般若心経は、「ものごとには固定した実体がない（空）と見抜けば、こだわりから離れ、"
+             "おそれのない心になれる」と説くお経です。"
+             "観音さまが舎利子に語りかける形で進み、最後は「羯諦羯諦…」の真言で結ばれます。"),
+    "yougo/": ("般若心経でつまずきやすい言葉（空・五蘊・色即是空・般若・波羅蜜多など）を、"
+               "読み方とあわせてやさしく説明します。"
+               "中心にある「空（くう）」は、「何も無い」ではなく「固定した実体が無い」という意味です。"),
+    "tonaekata/": ("般若心経は、背すじを伸ばし、同じ高さ・同じ速さで平らに読み、意味の切れ目で息を継ぐのが基本です。"
+                   "全文はゆっくりで2分半、慣れると1分半ほど。資格や決まった作法はなく、個人で唱えて構いません。"),
+    "oboekata/": ("般若心経は、先に意味をつかんでから、全文を9つの場面に分けて1場面ずつ覚えるのが近道です。"
+                  "1日1場面なら9日で一周でき、毎日通して唱えるうちに見ないで言えるようになります。"),
+    "shakyo/": ("写経は、紙と書くもの（筆ペン・鉛筆・ボールペンのどれでも）があれば始められます。"
+                "手を洗って机を片づけ、一字ずつゆっくり書き写し、最後に日付と名前を書けば完成です。"
+                "はじめてなら1時間前後かかります。"),
+    # ★この1つは CAT_INTRO の1文目から作った文案（田口さんが確かめてから公開）
+    "butsuzo/": ("仏さまは大きく、如来・菩薩・明王・天の4つの位に分かれます。"
+                 "如来はさとりを開いた仏さま、菩薩はさとりを求めながら同時に人々を救おうとしている存在、"
+                 "明王はやさしい説き方では耳を貸さない人をも導くとされる仏さま、"
+                 "天はもともとインドの神々が仏教に取り入れられたものです。"),
+    "insatsu/": ("般若心経の全文を、ふりがな付きの縦書きで A4 1枚に収まるように組みました。"
+                 "ブラウザの印刷（Ctrl / ⌘ + P）でそのまま印刷できます。"),
+}
+
+# 「このページについて」（監修者はいないので書かない。仏さま30体のページは「本文」の行を外す）
+ABOUT_MAKER = "tagc.works（アプリ「毎日般若心経」の作者）"
+ABOUT_TEXT = ("日本で広く読まれている玄奘訳の読誦本の形（題は「仏説摩訶般若波羅蜜多心経」、本文およそ262文字）に"
+              "そろえています。宗派や経本によって、字や読み方が少し異なることがあります。")
 
 
 # ============================================================
@@ -316,9 +360,17 @@ footer{margin-top:50px;padding:26px 0 40px;border-top:1px solid var(--line);font
 footer .links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}
 footer a{color:var(--ink-soft)}
 .trace{font-family:'Shippori Mincho',serif;font-size:23px;line-height:2.6;color:#c9bda9;letter-spacing:.22em}
+.sum{margin-top:18px;background:var(--paper2);border:1px solid var(--line);border-radius:18px;
+  padding:16px 20px;font-size:15.5px;font-weight:500;line-height:1.9;color:var(--ink)}
+.about{margin:34px 0 0;background:var(--paper2);border:1px solid var(--line);border-radius:14px;
+  padding:16px 20px;color:var(--ink-soft)}
+.about b{display:block;font-size:13px;letter-spacing:.1em;color:var(--gold);margin-bottom:4px}
+.about p{margin:4px 0;font-size:13.5px;line-height:1.8}
+.occ .lb{display:block;font-size:12px;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}
+.occ .lb a{color:var(--gold)}
 @media print{
   body{background:#fff;color:#000}
-  .top,.hd,.cta,.rel,footer,.note,.noprint{display:none!important}
+  .top,.hd,.cta,.rel,footer,.note,.about,.noprint{display:none!important}
   .trace{color:#c8c8c8;font-size:26px}
   .wrap{max-width:none;padding:0}
 }
@@ -326,7 +378,7 @@ footer a{color:var(--ink-soft)}
 """
 
 
-def head(title, desc, path, ld_tags="", up="../"):
+def head(title, desc, path, ld_tags="", up="../", extra_css=""):
     url = f"{BASE}/{path}" if path else BASE + "/"
     ads = (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
            f'?client={ADS_CLIENT}" crossorigin="anonymous"></script>') if ADS else ""
@@ -354,7 +406,7 @@ def head(title, desc, path, ld_tags="", up="../"):
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}
 gtag('js',new Date());gtag('config','{GA_ID}');</script>
 {ads}
-<style>{CSS}</style>
+<style>{CSS}{extra_css}</style>
 {ld_tags}
 </head>
 <body>
@@ -385,12 +437,57 @@ def crumbs(trail, up="../"):
     return html, ldtag
 
 
+_PUBLISHED = {}
+
+
+def published(path):
+    """そのページの index.html が最初に commit された日（git）。まだ commit されていなければ MODIFIED。"""
+    if path not in _PUBLISHED:
+        rel = os.path.join("hannya", path, "index.html")
+        try:
+            out = subprocess.run(["git", "-C", SITE, "log", "--diff-filter=A", "--format=%as", "--", rel],
+                                 capture_output=True, text=True, check=True).stdout.split()
+        except (OSError, subprocess.CalledProcessError):
+            out = []
+        _PUBLISHED[path] = out[-1] if out else MODIFIED
+    return _PUBLISHED[path]
+
+
+def jp_date(d):
+    y, m, dd = d.split("-")
+    return f"{int(y)}年{int(m)}月{int(dd)}日"
+
+
 def article_ld(title, desc, path):
     return ld({"@context": "https://schema.org", "@type": "Article",
                "headline": title, "description": desc, "inLanguage": "ja",
-               "mainEntityOfPage": f"{BASE}/{path}",
-               "author": {"@type": "Organization", "name": "毎日般若心経"},
-               "publisher": {"@type": "Organization", "name": "tagc", "url": "https://tagc.works/"}})
+               "mainEntityOfPage": {"@type": "WebPage", "@id": f"{BASE}/{path}"},
+               "image": f"{BASE}/icon.png",
+               "datePublished": published(path), "dateModified": MODIFIED,
+               "author": ORG, "publisher": ORG,
+               "isPartOf": {"@type": "MobileApplication", "name": "毎日般若心経", "url": BASE + "/",
+                            "operatingSystem": "iOS, Android",
+                            "applicationCategory": "LifestyleApplication"}})
+
+
+def summary_desc(text):
+    """要約を meta description に。120字をこえるときは1文目だけ。"""
+    if len(text) <= 120:
+        return text
+    i = text.find("。")
+    return text[: i + 1] if i >= 0 else text
+
+
+def sum_html(text):
+    return f'<p class="sum">{esc(text)}</p>'
+
+
+def about(honbun=True, cls="about"):
+    rows = f"<p>作成：{esc(ABOUT_MAKER)}</p>"
+    if honbun:
+        rows += f"<p>本文：{esc(ABOUT_TEXT)}</p>"
+    rows += f'<p>更新日：<time datetime="{MODIFIED}">{jp_date(MODIFIED)}</time></p>'
+    return f'<div class="{cls}"><b>このページについて</b>{rows}</div>'
 
 
 def faq_ld(pairs):
@@ -427,6 +524,7 @@ def cta(up="../"):
 HUBS = [
     ("towa/",      "般若心経とは｜成立と歴史",       "だれが、いつ、なぜ書いたのか。宗派による扱いの違いまで。"),
     ("zenbun/",    "全文（ふりがな・現代語訳つき）", "262文字の全文を、漢字一字ずつのふりがなと現代語訳で。"),
+    ("insatsu/",   "全文（ふりがな付き・印刷用）",  "ふりがな付きの縦書きの全文を、A4 でそのまま印刷できます。"),
     ("imi/",       "意味を9つの場面で読み解く",     "「色即是空」から「羯諦羯諦」まで、流れで意味をつかむ。"),
     ("yougo/",     "用語集",                        "空・五蘊・波羅蜜多・涅槃など、つまずく言葉をまとめて。"),
     ("tonaekata/", "唱え方",                        "姿勢・速さ・息継ぎ・回数。はじめての方向けの基本。"),
@@ -468,9 +566,8 @@ def foot(up="../"):
 # 全文
 # ============================================================
 def page_zenbun(sutra):
-    title = "般若心経の全文｜ふりがな・現代語訳つきで読む"
-    desc = ("般若心経（摩訶般若波羅蜜多心経）の全文を、漢字一字ずつのふりがなと現代語訳つきで掲載。"
-            "9つの場面に分けているので、意味をたどりながら通して読めます。")
+    title = "般若心経の全文と読み方｜ふりがな・現代語訳つき"
+    desc = summary_desc(SUMMARY["zenbun/"])
     bc, bcld = crumbs([("全文（ふりがな・現代語訳）", "zenbun/")])
     toc = "".join(f'<li><a href="#s{i+1}">{esc(s["seg"])}</a></li>' for i, s in enumerate(sutra))
 
@@ -493,6 +590,7 @@ def page_zenbun(sutra):
     return head(title, desc, "zenbun/", article_ld(title, desc, "zenbun/") + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の全文<br>ふりがな・現代語訳つき</h1>
+  {sum_html(SUMMARY["zenbun/"])}
   <p class="lede">般若心経は、正式には「摩訶般若波羅蜜多心経（まかはんにゃはらみったしんぎょう）」といいます。
   本文はおよそ262文字。ここでは全文を9つの場面に分け、漢字一字ずつのふりがなと現代語訳を並べました。
   はじめての方は、上から順に読み下していくのがおすすめです。</p>
@@ -511,7 +609,11 @@ def page_zenbun(sutra):
   <div class="kan">{through}</div>
 </div>
 
+<p>ふりがな付きで印刷したい方は<a href="../insatsu/">印刷用の全文（A4 縦書き）</a>へ。</p>
+
 <div class="note">漢字とふりがなは読誦で一般的な読み方にそろえています。宗派や寺院によって読み方・区切り方が異なることがあります。</div>
+
+{about()}
 
 {cta()}
 {related('zenbun/')}
@@ -543,8 +645,7 @@ IMI_FAQ = [
 
 def page_imi(sutra):
     title = "般若心経の意味｜9つの場面でやさしく読み解く"
-    desc = ("般若心経が何を言っているのかを、全文を9つの場面に分けて順番に解説します。"
-            "「色即是空」「五蘊皆空」「羯諦羯諦」など、つまずきやすい言葉も現代語で。")
+    desc = summary_desc(SUMMARY["imi/"])
     bc, bcld = crumbs([("意味をやさしく読み解く", "imi/")])
     toc = "".join(f'<li><a href="#m{i+1}">{esc(s["seg"])}</a></li>' for i, s in enumerate(sutra))
 
@@ -557,9 +658,10 @@ def page_imi(sutra):
 <p>{esc(yaku)}</p>
 <div class="point"><span class="lb">ここが要</span>{s['point']}</div>""")
 
-    return head(title, desc, "imi/", faq_ld(IMI_FAQ) + bcld) + f"""{bc}
+    return head(title, desc, "imi/", article_ld(title, desc, "imi/") + faq_ld(IMI_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の意味<br>9つの場面でやさしく読み解く</h1>
+  {sum_html(SUMMARY["imi/"])}
   <p class="lede">般若心経は、観音さま（観自在菩薩）が釈迦の弟子・舎利子に語りかける形で進みます。
   262文字のなかに、大乗仏教の核心である「空（くう）」の考え方がまとめられています。
   ここでは全文を9つの場面に区切り、それぞれが何を言っているのかを順に見ていきます。
@@ -577,6 +679,8 @@ def page_imi(sutra):
 <div class="note">ここに書いた意味は、分かりやすさを優先したひとつの解釈です。
 般若心経には古来さまざまな注釈があり、宗派や訳者によって受け取り方が異なります。
 個々の言葉の意味は<a href="../yougo/">用語集</a>にもまとめています。</div>
+
+{about()}
 
 {cta()}
 {related('imi/')}
@@ -625,15 +729,16 @@ TONAE_FAQ = [
 
 def page_tonaekata():
     title = "般若心経の唱え方｜姿勢・速さ・息継ぎの基本"
-    desc = ("はじめて般若心経を唱える方向けに、姿勢・読む速さ・息継ぎの位置・回数の考え方をまとめました。"
-            "決まりごとは多くありません。今日から始められる形で説明します。")
+    desc = summary_desc(SUMMARY["tonaekata/"])
     bc, bcld = crumbs([("唱え方", "tonaekata/")])
     steps = "".join(f"<li><b>{esc(n)}</b>{esc(t)}</li>" for n, t in STEPS)
 
     return head(title, desc, "tonaekata/",
-                howto_ld("般若心経の唱え方", desc, STEPS) + faq_ld(TONAE_FAQ) + bcld) + f"""{bc}
+                article_ld(title, desc, "tonaekata/")
+                + howto_ld("般若心経の唱え方", desc, STEPS) + faq_ld(TONAE_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の唱え方<br>姿勢・速さ・息継ぎの基本</h1>
+  {sum_html(SUMMARY["tonaekata/"])}
   <p class="lede">般若心経を唱えるのに、資格も許可も要りません。守らなければならない決まりごとも、
   実はそれほど多くありません。ここでは、はじめての方がつまずきやすいところ——
   どんな姿勢で、どれくらいの速さで、どこで息を継ぐのか——を順に説明します。</p>
@@ -643,20 +748,20 @@ def page_tonaekata():
 <h2><span class="n">STEP</span>唱えるまでの5つの手順</h2>
 <ol class="steps">{steps}</ol>
 
-<h2><span class="n">目安</span>速さと長さ</h2>
+<h2><span class="n">目安</span>速さは？ 何分かかる？</h2>
 <p>全文はおよそ262文字。ゆっくり読んで2分半、慣れてくると1分半ほどで読み終えます。
 速く読めることに意味はありません。むしろ、最後まで同じ調子で読み切れる速さを見つけるほうが大切です。
 はじめは自分が思うより遅めに入ると、途中で崩れにくくなります。</p>
 <p>読む速さに迷ったら、お手本の声に合わせるのがいちばん早い方法です。
 アプリでは読み上げの速さを変えられるので、遅い設定から入って少しずつ上げていけます。</p>
 
-<h2><span class="n">区切り</span>どこで息を継ぐか</h2>
+<h2><span class="n">区切り</span>どこで息を継ぐ？</h2>
 <p>息継ぎの位置に絶対の正解はありませんが、意味のまとまりで切ると自然になります。
 たとえば冒頭は「観自在菩薩／行深般若波羅蜜多時／照見五蘊皆空／度一切苦厄」のように、
 四つに分けて読みます。
 <a href="../zenbun/">全文のページ</a>では、この区切りのまま行を分けて掲載しています。</p>
 
-<h2><span class="n">作法</span>気にしなくていいこと</h2>
+<h2><span class="n">作法</span>服装や数珠など、決まりはある？</h2>
 <p>「服装は」「数珠は」「お仏壇の前でないとだめか」と気になる方が多いのですが、
 個人で唱えるぶんには、いずれも決まりはありません。
 法要や寺院の行事に参列するときは、その場の作法にならえば十分です。
@@ -668,6 +773,8 @@ def page_tonaekata():
 
 <div class="note">般若心経を唱えることに、健康や運勢への効果を約束するものではありません。
 このページは読み方と作法の説明にとどめています。</div>
+
+{about()}
 
 {cta()}
 {related('tonaekata/')}
@@ -714,8 +821,7 @@ OBOE_FAQ = [
 
 def page_oboekata(sutra):
     title = "般若心経の覚え方｜262文字を9つに割って暗記する"
-    desc = ("般若心経を暗記したい方向けの手順。262文字を9つの場面に割り、意味を手がかりに"
-            "順番に覚えていく方法をまとめました。つまずきやすい場所と、その抜け方も。")
+    desc = summary_desc(SUMMARY["oboekata/"])
     bc, bcld = crumbs([("覚え方", "oboekata/")])
     steps = "".join(f"<li><b>{esc(n)}</b>{esc(t)}</li>" for n, t in OBOE_STEPS)
 
@@ -727,10 +833,12 @@ def page_oboekata(sutra):
                  f'<td>{esc(head_k)}〜</td><td>{len(s["lines"])}行 / 約{chars}字</td></tr>')
 
     return head(title, desc, "oboekata/",
-                howto_ld("般若心経の覚え方", desc, OBOE_STEPS)
+                article_ld(title, desc, "oboekata/")
+                + howto_ld("般若心経の覚え方", desc, OBOE_STEPS)
                 + faq_ld(OBOE_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の覚え方<br>262文字を9つに割って暗記する</h1>
+  {sum_html(SUMMARY["oboekata/"])}
   <p class="lede">般若心経を覚えたい、という方はとても多いのですが、
   頭から一文字ずつ丸暗記しようとすると、たいてい「無」が続くあたりで挫折します。
   意味の切れ目で9つに割り、1つずつ積み上げていくほうがずっと楽です。その手順をまとめました。</p>
@@ -748,7 +856,7 @@ def page_oboekata(sutra):
 <tbody>{rows}</tbody>
 </table>
 
-<h2><span class="n">難所</span>つまずきやすいのはこの2か所</h2>
+<h2><span class="n">難所</span>つまずきやすいのはどこ？</h2>
 <h3>「無」が続くところ</h3>
 <p>「無眼耳鼻舌身意 無色声香味触法 無眼界 乃至無意識界 無無明…」と、
 似た形の否定が延々と続きます。ここは順番を音だけで覚えようとすると必ず崩れます。
@@ -764,6 +872,8 @@ def page_oboekata(sutra):
 
 <div class="note">アプリには、本文を隠して思い出す「暗記モード」があります。
 9つの場面ごとに区切って練習できるので、上の手順をそのまま進められます。</div>
+
+{about()}
 
 {cta()}
 {related('oboekata/')}
@@ -812,17 +922,18 @@ SHAKYO_FAQ = [
 
 def page_shakyo(sutra):
     title = "般若心経の写経｜道具と手順、書き終えたあと"
-    desc = ("はじめて写経をする方向けに、必要な道具、書く手順、かかる時間、書き終えたあとの扱いを"
-            "まとめました。印刷してなぞり書きに使える全文の手本つきです。")
+    desc = summary_desc(SUMMARY["shakyo/"])
     bc, bcld = crumbs([("写経のやり方", "shakyo/")])
     steps = "".join(f"<li><b>{esc(n)}</b>{esc(t)}</li>" for n, t in SHAKYO_STEPS)
     trace = "".join(ruby(l, wrap=False) + "　" for s in sutra for l in s["lines"])
 
     return head(title, desc, "shakyo/",
-                howto_ld("般若心経の写経のやり方", desc, SHAKYO_STEPS)
+                article_ld(title, desc, "shakyo/")
+                + howto_ld("般若心経の写経のやり方", desc, SHAKYO_STEPS)
                 + faq_ld(SHAKYO_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の写経<br>道具と手順、書き終えたあと</h1>
+  {sum_html(SUMMARY["shakyo/"])}
   <p class="lede">写経は、お経を一字ずつ書き写すことです。仏教徒でなくても、作法を知らなくても始められます。
   必要なものは紙と書くものだけ。ここでは道具の選び方から、書く手順、書き上げたあとの扱いまでを順にまとめました。</p>
 </div></header>
@@ -831,7 +942,7 @@ def page_shakyo(sutra):
 <h2 class="noprint"><span class="n">STEP</span>写経の5つの手順</h2>
 <ol class="steps noprint">{steps}</ol>
 
-<h2 class="noprint"><span class="n">道具</span>そろえるもの</h2>
+<h2 class="noprint"><span class="n">道具</span>何をそろえる？</h2>
 <table class="tb noprint">
 <tbody>
 <tr><th>用紙</th><td>写経用紙（なぞり書き用がおすすめ）。無地のコピー用紙でも構いません。</td></tr>
@@ -849,11 +960,14 @@ def page_shakyo(sutra):
 <div class="note noprint">この手本は書き写しの練習用です。寺院に納経する場合は、
 納め先が用意している用紙や形式にならってください。
 全文をふりがな・現代語訳つきで読みたい方は<a href="../zenbun/">全文のページ</a>へ。</div>
+<p class="noprint">ふりがな付きで印刷したい方は<a href="../insatsu/">印刷用の全文（A4 縦書き）</a>へ。</p>
 
 <h2 class="noprint"><span class="n">FAQ</span>よくある質問</h2>
 <div class="noprint">{faq_html(SHAKYO_FAQ)}</div>
 
-<div class="noprint">{cta()}
+<div class="noprint">{about()}
+
+{cta()}
 {related('shakyo/')}</div>
 </div></main>
 {foot()}"""
@@ -883,28 +997,28 @@ TOWA_FAQ = [
 
 def page_towa():
     title = "般若心経とは｜成立・歴史・宗派をやさしく"
-    desc = ("般若心経がいつ、どこで生まれ、誰の手で日本に伝わったのか。"
-            "262文字に何が書かれているのか、どの宗派で読まれるのかを、はじめての方向けにまとめました。")
+    desc = summary_desc(SUMMARY["towa/"])
     bc, bcld = crumbs([("般若心経とは", "towa/")])
 
     return head(title, desc, "towa/",
                 article_ld(title, desc, "towa/") + faq_ld(TOWA_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経とは<br>成立・歴史・宗派</h1>
+  {sum_html(SUMMARY["towa/"])}
   <p class="lede">日本でいちばん広く読まれているお経が、般若心経です。
   法要で耳にしたことがある、写経で書いたことがある、という方は多いはずですが、
   そもそも何のお経で、いつ生まれたものなのかは意外と知られていません。順に見ていきます。</p>
 </div></header>
 <main><div class="wrap">
 
-<h2><span class="n">01</span>正式な名前と長さ</h2>
+<h2><span class="n">01</span>正式な名前は？ 何文字？</h2>
 <p>般若心経の正式名称は「摩訶般若波羅蜜多心経（まかはんにゃはらみったしんぎょう）」です。
 冒頭に「仏説」を付けて「仏説摩訶般若波羅蜜多心経」と呼ぶこともあります。</p>
 <p>本文はおよそ262文字。日本で読まれる仏教経典のなかでは、際立って短い部類に入ります。
 この短さが、暗記や写経の題材として広まった大きな理由です。
 全文は<a href="../zenbun/">ふりがな・現代語訳つきのページ</a>に掲載しています。</p>
 
-<h2><span class="n">02</span>何が書かれているのか</h2>
+<h2><span class="n">02</span>何が書かれているの？</h2>
 <p>中心にあるのは「空（くう）」という考え方です。
 あらゆるものは互いに関わり合いながら移り変わっていて、
 「これは絶対にこういうものだ」と固定できる実体は無い——という見方を指します。</p>
@@ -913,7 +1027,7 @@ def page_towa():
 終盤で「だからおそれもない」と結んで、最後に真言（マントラ）で締めくくられます。
 流れは<a href="../imi/">意味のページ</a>で9つの場面に分けて追えます。</p>
 
-<h2><span class="n">03</span>いつ、どこで生まれたか</h2>
+<h2><span class="n">03</span>いつ、どこで生まれた？</h2>
 <p>もとになったのは、インドで成立した「般若経」と呼ばれる一群の経典です。
 その分量は膨大で、代表的な『大般若波羅蜜多経』は600巻にもなります。
 般若心経は、その核心にあたる部分だけを短くまとめたものと位置づけられています。</p>
@@ -922,7 +1036,7 @@ def page_towa():
 『西遊記』の三蔵法師のモデルとしても知られています。
 作者そのものは特定されていません。</p>
 
-<h2><span class="n">04</span>どの宗派で読まれるか</h2>
+<h2><span class="n">04</span>どの宗派で読まれる？</h2>
 <table class="tb">
 <thead><tr><th>宗派</th><th>般若心経</th></tr></thead>
 <tbody>
@@ -937,7 +1051,7 @@ def page_towa():
 <p>特定の一宗派に属さない経典なので、宗派を問わず個人で唱えても差し支えありません。
 菩提寺がある方は、そちらの作法にそろえると迷いがなくなります。</p>
 
-<h2><span class="n">05</span>いつ唱えるものか</h2>
+<h2><span class="n">05</span>いつ唱えるもの？</h2>
 <p>法要や葬儀で僧侶が読むほか、日々のおつとめとして自宅の仏壇の前で唱える形、
 写経として書き写す形、巡礼で納経する形など、関わり方はさまざまです。
 決まった時間や回数はありません。<a href="../tonaekata/">唱え方のページ</a>に基本をまとめています。</p>
@@ -946,6 +1060,8 @@ def page_towa():
 {faq_html(TOWA_FAQ)}
 
 <div class="note">成立年代や訳者については諸説あります。ここでは一般に知られている説明にそっています。</div>
+
+{about()}
 
 {cta()}
 {related('towa/')}
@@ -1006,24 +1122,179 @@ GLOSSARY = [
 ]
 
 
+# 言葉ごとのページの URL（公開後は変えない）
+TERM_SLUG = {
+    "空": "kuu", "五蘊": "goun", "色即是空": "shikisokuzeku", "般若": "hannya", "波羅蜜多": "haramitta",
+    "舎利子": "sharishi", "観自在菩薩": "kanjizai-bosatsu", "無明": "mumyo", "苦集滅道": "kushumetsudo",
+    "罣礙": "keige", "涅槃": "nehan", "菩提薩埵": "bodaisatta", "阿耨多羅三藐三菩提": "anokutara",
+    "呪": "shu", "羯諦": "gyatei",
+}
+# お経のデータでの書き方がちがう語（異体字）。「呪」はデータでは「咒」（2026-12-15 田口さん確認）
+TERM_FORMS = {"呪": ("呪", "咒")}
+
+
+def term_hits(name, sutra):
+    """その語を含む行を、場面ごとに {場面の番号(0始まり): [行, ...]} で返す。"""
+    forms = TERM_FORMS.get(name, (name,))
+    hits = {}
+    for i, s in enumerate(sutra):
+        for ln in s["lines"]:
+            k = ln["k"].replace(" ", "").replace("　", "")
+            if any(f in k for f in forms):
+                hits.setdefault(i, []).append(ln)
+    return hits
+
+
+def term_summary(d):
+    """用語集の説明の1文目。短い（25字未満）ときは2文目まで。"""
+    parts = [x + "。" for x in d.split("。") if x]
+    s = parts[0]
+    if len(s) < 25 and len(parts) > 1:
+        s += parts[1]
+    return s
+
+
+def page_yougo_term(idx, sutra):
+    n, y, d = GLOSSARY[idx]
+    slug = TERM_SLUG[n]
+    path = f"yougo/{slug}/"
+    title = f"{n}（{y}）の意味｜般若心経の言葉"
+    summ = term_summary(d)
+    desc = summary_desc(summ)
+    bc, bcld = crumbs([("用語集", "yougo/"), (n, path)], up="../../")
+    hits = term_hits(n, sutra)
+    if not hits:
+        sys.exit(f"[build] 「{n}」がお経のデータに見つかりません（TERM_FORMS を確かめる）")
+
+    occ = ""
+    for i, lines in hits.items():
+        body = "".join(f'<div class="kan">{ruby(ln)}</div><div class="yomi">{esc(ln["y"])}</div>'
+                       for ln in lines)
+        occ += (f'<div class="seg occ"><span class="lb">{i+1} {esc(sutra[i]["seg"])}'
+                f'　<a href="../../imi/#m{i+1}">意味のページで読む →</a></span>{body}</div>')
+    yaku = "".join(
+        f'<h3>{i+1} {esc(sutra[i]["seg"])}</h3>'
+        f'<p>{esc("".join(l["t"] for l in sutra[i]["lines"] if l["t"]))}</p>' for i in hits)
+
+    scenes = set(hits)
+    near = [j for j, (m, _, _) in enumerate(GLOSSARY) if j != idx and set(term_hits(m, sutra)) & scenes]
+    if not near:
+        near = [(idx - 1) % len(GLOSSARY), (idx + 1) % len(GLOSSARY)]
+    cards = "".join(f'<a class="card" href="../{TERM_SLUG[GLOSSARY[j][0]]}/"><b>{esc(GLOSSARY[j][0])}</b>'
+                    f'<span>{esc(GLOSSARY[j][1])}</span></a>' for j in near)
+
+    term_ld = ld({"@context": "https://schema.org", "@type": "DefinedTerm",
+                  "name": n, "alternateName": y, "description": d, "inLanguage": "ja",
+                  "url": f"{BASE}/{path}",
+                  "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "般若心経の用語集",
+                                       "url": f"{BASE}/yougo/"}})
+
+    return head(title, desc, path, article_ld(title, desc, path) + term_ld + bcld,
+                up="../../") + f"""{bc}
+<header class="hd"><div class="wrap">
+  <h1>{esc(n)}（{esc(y)}）の意味</h1>
+  {sum_html(summ)}
+</div></header>
+<main><div class="wrap">
+
+<h2><span class="n">意味</span>どういう意味？</h2>
+<p>{esc(d)}</p>
+
+<h2><span class="n">本文</span>お経のどこに出てくる？</h2>
+{occ}
+
+<h2><span class="n">現代語訳</span>その場面の現代語訳</h2>
+{yaku}
+
+<h2><span class="n">関連</span>あわせて知りたい言葉</h2>
+<div class="grid">{cards}</div>
+<p>ほかの言葉は<a href="../">用語集</a>にまとめています。</p>
+
+<div class="note">語義は、分かりやすさを優先したひとつの説明です。
+仏教学上はより厳密な定義があり、宗派や訳者によって説明が異なる場合があります。</div>
+
+{about()}
+
+{cta(up='../../')}
+{related(None, up='../../')}
+</div></main>
+{foot(up='../../')}"""
+
+
+# ============================================================
+# 印刷用の全文（A4 縦書き）
+# ============================================================
+INSATSU_CSS = """
+.printbtn{display:inline-block;margin-top:18px;background:var(--navy);color:#fff8ec;border:0;border-radius:999px;
+  padding:12px 28px;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.printbtn:hover{background:var(--navy-deep)}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 22px;overflow-x:auto;direction:rtl}
+.tate{direction:ltr;writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;color:var(--navy-deep);
+  font-size:22px;line-height:2.4;letter-spacing:.14em;height:600px}
+.tate ruby rt{font-size:.48em;color:var(--ink-soft);font-family:inherit;font-weight:500;letter-spacing:0}
+.tate .sp{display:inline-block;width:1px;height:1em}
+@page{size:A4 portrait;margin:14mm 14mm}
+@media print{
+  html,body{background:#fff}
+  main{padding:0}
+  .sheet{border:0;border-radius:0;padding:0;overflow:visible;direction:ltr}
+  .tate{height:266mm;font-size:18pt;line-height:2.3;letter-spacing:.16em;color:#000;margin-left:auto}
+  .tate ruby rt{color:#333}
+}
+@media(max-width:600px){.tate{font-size:19px;height:520px}}
+"""
+
+
+def page_insatsu(sutra):
+    title = "般若心経の全文（ふりがな付き）｜印刷用 A4 縦書き"
+    desc = summary_desc(SUMMARY["insatsu/"])
+    bc, bcld = crumbs([("全文（ふりがな付き・印刷用）", "insatsu/")])
+    # 本文とふりがなは zenbun の「全文を通して読む」と同じデータ・同じ ruby()・同じ行の区切り
+    tate = "".join(f'{ruby(l)}<span class="sp"></span>' for s in sutra for l in s["lines"])
+
+    return head(title, desc, "insatsu/", article_ld(title, desc, "insatsu/") + bcld,
+                extra_css=INSATSU_CSS) + f"""{bc}
+<header class="hd"><div class="wrap">
+  <h1>般若心経の全文<br>ふりがな付き・印刷用</h1>
+  {sum_html(SUMMARY["insatsu/"])}
+  <button class="printbtn" type="button" onclick="window.print()">印刷する</button>
+</div></header>
+<main><div class="wrap">
+
+<div class="sheet"><div class="tate" lang="ja">{tate}</div></div>
+
+<div class="noprint">
+<p>現代語訳といっしょに読みたい方は<a href="../zenbun/">全文のページ</a>へ。
+なぞり書き用の手本は<a href="../shakyo/">写経のページ</a>にあります。</p>
+
+{about()}
+
+{cta()}
+{related('insatsu/')}
+</div>
+</div></main>
+{foot()}"""
+
+
 def page_yougo():
     title = "般若心経の用語集｜空・五蘊・波羅蜜多などをやさしく"
-    desc = ("般若心経に出てくる言葉を一覧で解説します。空、五蘊、色即是空、波羅蜜多、罣礙、涅槃、"
-            "阿耨多羅三藐三菩提など、読んでいてつまずきやすい語をまとめました。")
+    desc = summary_desc(SUMMARY["yougo/"])
     bc, bcld = crumbs([("用語集", "yougo/")])
     terms_ld = ld({"@context": "https://schema.org", "@type": "DefinedTermSet",
                    "name": "般若心経の用語集", "inLanguage": "ja", "url": f"{BASE}/yougo/",
                    "hasDefinedTerm": [{"@type": "DefinedTerm", "name": n,
-                                       "alternateName": y, "description": d}
+                                       "alternateName": y, "description": d,
+                                       "url": f"{BASE}/yougo/{TERM_SLUG[n]}/"}
                                       for n, y, d in GLOSSARY]})
     toc = "".join(f'<li><a href="#t{i}">{esc(n)}</a></li>' for i, (n, _, _) in enumerate(GLOSSARY))
     items = "".join(
-        f'<dt id="t{i}">{esc(n)}<span>{esc(y)}</span></dt><dd>{esc(d)}</dd>'
+        f'<dt id="t{i}"><a href="{TERM_SLUG[n]}/">{esc(n)}</a><span>{esc(y)}</span></dt><dd>{esc(d)}</dd>'
         for i, (n, y, d) in enumerate(GLOSSARY))
 
-    return head(title, desc, "yougo/", terms_ld + bcld) + f"""{bc}
+    return head(title, desc, "yougo/", article_ld(title, desc, "yougo/") + terms_ld + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>般若心経の用語集</h1>
+  {sum_html(SUMMARY["yougo/"])}
   <p class="lede">般若心経は短いお経ですが、耳慣れない言葉が続けて出てきます。
   ここでは、読んでいてつまずきやすい語をまとめました。
   本文の流れのなかで意味を追いたい方は<a href="../imi/">意味のページ</a>へどうぞ。</p>
@@ -1036,6 +1307,8 @@ def page_yougo():
 
 <div class="note">語義は、分かりやすさを優先したひとつの説明です。
 仏教学上はより厳密な定義があり、宗派や訳者によって説明が異なる場合があります。</div>
+
+{about()}
 
 {cta()}
 {related('yougo/')}
@@ -1064,8 +1337,7 @@ BUTSU_FAQ = [
 
 def page_butsuzo_index(deities):
     title = "仏さま図鑑｜如来・菩薩・明王・天のちがいと見分け方"
-    desc = ("如来・菩薩・明王・天の4つの区分のちがいと、代表的な30体の仏さまを一覧でまとめました。"
-            "持ち物や姿から見分けるための手がかりつきです。")
+    desc = summary_desc(SUMMARY["butsuzo/"])
     bc, bcld = crumbs([("仏さま図鑑", "butsuzo/")])
     list_ld = ld({"@context": "https://schema.org", "@type": "ItemList",
                   "name": "仏さま図鑑", "numberOfItems": len(deities),
@@ -1087,6 +1359,7 @@ def page_butsuzo_index(deities):
                 article_ld(title, desc, "butsuzo/") + list_ld + faq_ld(BUTSU_FAQ) + bcld) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>仏さま図鑑<br>如来・菩薩・明王・天のちがい</h1>
+  {sum_html(SUMMARY["butsuzo/"])}
   <p class="lede">お寺で仏像を前にしても、どれが誰なのか分からない。
   そう感じたことのある方に向けて、仏さまの4つの区分と、代表的な30体をまとめました。
   区分が分かると、持ち物や姿から名前を推測できるようになります。</p>
@@ -1113,6 +1386,8 @@ def page_butsuzo_index(deities):
 
 <div class="note">解説はアプリ「毎日般若心経」の仏さま図鑑と同じ内容です。
 分かりやすさを優先した説明で、像容や由来には地域・時代による差があります。</div>
+
+{about()}
 
 {cta()}
 {related('butsuzo/')}
@@ -1170,6 +1445,8 @@ def page_butsuzo_detail(d, deities):
 <div class="note">解説はアプリ「毎日般若心経」の仏さま図鑑と同じ内容です。
 分かりやすさを優先した説明で、像容や由来には地域・時代による差があります。
 古くからそう伝えられてきたという紹介であり、効果を保証するものではありません。</div>
+
+{about(honbun=False)}
 
 {cta(up='../../')}
 {related('butsuzo/', up='../../')}
@@ -1246,12 +1523,23 @@ def update_lp():
     return _save(p, s)
 
 
+def last_commit(rel):
+    """hannya/<rel> を最後に変えた commit の日（git）。無ければ MODIFIED。"""
+    try:
+        out = subprocess.run(["git", "-C", SITE, "log", "-1", "--format=%as", "--", os.path.join("hannya", rel)],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        out = ""
+    return out or MODIFIED
+
+
 def update_sitemap(urls):
+    """urls = [(パス, changefreq, lastmod)]"""
     p = os.path.join(SITE, "sitemap.xml")
     s = open(p, encoding="utf-8").read()
     s = "\n".join(l for l in s.splitlines() if "/hannya/" not in l)
-    add = "".join(f"<url><loc>{BASE}/{u}</loc><changefreq>{f}</changefreq></url>\n"
-                  for u, f in urls)
+    add = "".join(f"<url><loc>{BASE}/{u}</loc><lastmod>{m}</lastmod><changefreq>{f}</changefreq></url>\n"
+                  for u, f, m in urls)
     s = s.replace("</urlset>", add + "</urlset>")
     return _save(p, s)
 
@@ -1266,8 +1554,12 @@ if __name__ == "__main__":
     pages = [
         ("towa/", page_towa()),
         ("zenbun/", page_zenbun(sutra)),
+        ("insatsu/", page_insatsu(sutra)),
         ("imi/", page_imi(sutra)),
         ("yougo/", page_yougo()),
+    ] + [
+        (f"yougo/{TERM_SLUG[n]}/", page_yougo_term(i, sutra)) for i, (n, _, _) in enumerate(GLOSSARY)
+    ] + [
         ("tonaekata/", page_tonaekata()),
         ("oboekata/", page_oboekata(sutra)),
         ("shakyo/", page_shakyo(sutra)),
@@ -1280,7 +1572,9 @@ if __name__ == "__main__":
     print(f"  ✅ {len(pages)}ページ / 計{total:,} bytes")
     print(f"  ✅ {update_lp()}（よみもの一覧と構造化データ）")
 
-    urls = [("", "monthly")] + [(rel, "monthly") for rel, _ in pages] \
-        + [("privacy.html", "yearly"), ("terms.html", "yearly")]
+    # <lastmod>：生成したページと LP は MODIFIED、手で書いている privacy・terms は最後に変えた commit の日
+    urls = [("", "monthly", MODIFIED)] + [(rel, "monthly", MODIFIED) for rel, _ in pages] \
+        + [("privacy.html", "yearly", last_commit("privacy.html")),
+           ("terms.html", "yearly", last_commit("terms.html"))]
     print(f"  ✅ {update_sitemap(urls)}（{len(urls)}URL）")
     print("\n次: cd ~/tagc.works && ./deploy.sh top \"...\"")
