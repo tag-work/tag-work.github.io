@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<!-- ★finish/tools/build_pages.py の生成物。手で直さない（本文は ARTICLES を直して流し直す） -->
+<title>初マラソンを走り終えたら、やっておくこと｜完走ログ</title>
+<meta name="description" content="初マラソンを走り終えたら、完走証とタイムを残す、当日の写真をまとめる、覚えているうちにふりかえりを書く、の3つをやっておくと、2回目のレースにそのまま活かせます。">
+<link rel="canonical" href="https://tagc.works/finish/hatsu-full/">
+<link rel="icon" href="../lp/icon.png">
+<link rel="apple-touch-icon" href="../lp/icon-512.png">
+<meta property="og:title" content="初マラソンを走り終えたら、やっておくこと｜完走ログ">
+<meta property="og:description" content="初マラソンを走り終えたら、完走証とタイムを残す、当日の写真をまとめる、覚えているうちにふりかえりを書く、の3つをやっておくと、2回目のレースにそのまま活かせます。">
+<meta property="og:url" content="https://tagc.works/finish/hatsu-full/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://tagc.works/finish/lp/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;family=Inter:wght@500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>
+<style>
+  :root {
+    --green: #2F5D46;
+    --ink: #1E2320;
+    --sub: #5F665F;
+    --cream: #F5F3EF;
+    --gold: #C9A227;
+    --line: #E2E1DC;
+    --jp: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+    --num: "Inter", "Helvetica Neue", Arial, var(--jp);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #fff; color: var(--ink); font-family: var(--jp);
+    font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; overflow-x: hidden;
+  }
+  #rd h1, #rd h2, #rd h3, #rd p, #rd ul { margin: 0; }
+  #rd img { display: block; }
+  #rd .in { max-width: 720px; margin: 0 auto; padding: 0 22px; box-sizing: content-box; }
+
+  /* ヘッダー（/finish/ と同じ） */
+  #rd .hd { background: var(--green); }
+  #rd .hd .in { max-width: 1120px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+  #rd .hd .logo { height: 28px; width: auto; }
+  #rd .hd .site { font-family: var(--num); font-size: 13px; font-weight: 600; color: rgba(255,255,255,.75); text-decoration: none; }
+
+  /* パンくず */
+  #rd .bc { padding-top: 18px; font-size: 13px; line-height: 1.8; color: var(--sub); }
+  #rd .bc a { color: inherit; text-underline-offset: .2em; }
+  #rd .bc .sep { margin: 0 6px; }
+
+  /* 見出しと要約 */
+  #rd .head { padding: 22px 0 8px; }
+  #rd h1 { font-size: 27px; line-height: 1.4; font-weight: 900; }
+  #rd .date { margin-top: 12px; font-size: 13px; color: var(--sub); }
+  #rd .summary { margin-top: 22px; background: var(--cream); border-radius: 18px; padding: 18px 20px; font-size: 16px; line-height: 1.9; font-weight: 700; }
+
+  /* 本文 */
+  #rd .body { padding-bottom: 48px; }
+  #rd .body h2 { margin-top: 40px; font-size: 21px; line-height: 1.5; font-weight: 900; padding-bottom: 8px; border-bottom: 2px solid var(--green); }
+  #rd .body p { margin-top: 14px; font-size: 16px; line-height: 1.95; }
+  #rd .body ul { margin-top: 14px; padding-left: 1.3em; }
+  #rd .body li { margin-top: 8px; font-size: 16px; line-height: 1.85; }
+  #rd .body li::marker { color: var(--green); }
+
+  /* よくある質問（/finish/ と同じ作り） */
+  #rd .faq h2 { margin-bottom: 18px; }
+  #rd .faq .qa { border-top: 1px solid var(--line); padding: 18px 0; }
+  #rd .faq .qa:last-child { border-bottom: 1px solid var(--line); }
+  #rd .faq h3 { font-size: 16px; font-weight: 900; line-height: 1.6; display: flex; gap: 10px; }
+  #rd .faq .q { font-family: var(--num); color: var(--green); }
+  #rd .faq .qa p { margin-top: 8px; padding-left: 22px; font-size: 15px; line-height: 1.8; color: var(--sub); }
+
+  /* 完走ログの案内（/finish/ の「もう一度」と同じ作り） */
+  #rd .app { background: var(--green); padding: 48px 0; text-align: center; color: #fff; }
+  #rd .appicon { width: 72px; height: 72px; border-radius: 22%; box-shadow: 0 8px 20px rgba(0,0,0,.2); margin: 0 auto; }
+  #rd .app .name { margin-top: 16px; font-size: 20px; font-weight: 900; line-height: 1.6; }
+  #rd .app .one { margin-top: 8px; font-size: 15px; line-height: 1.8; color: rgba(255,255,255,.9); }
+  #rd .app .more {
+    display: inline-block; margin-top: 22px; background: #fff; color: var(--green);
+    border-radius: 22px; padding: 10px 26px; font-size: 15px; font-weight: 900; text-decoration: none;
+  }
+  #rd .app .more:hover, #rd .app .more:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+  #rd .cta { margin-top: 22px; }
+  #rd .badge { display: inline-block; line-height: 0; }
+  #rd .badge img { height: 48px; width: auto; }
+
+  /* ほかの記事 */
+  #rd .rel { background: var(--cream); padding: 44px 0 48px; }
+  #rd .rel h2 { font-size: 21px; font-weight: 900; line-height: 1.6; margin-bottom: 16px; }
+  #rd .rel ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  #rd .rel a { display: block; background: #fff; border-radius: 18px; padding: 16px 18px; color: inherit; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+  #rd .rel b { display: block; font-size: 16px; line-height: 1.6; font-weight: 900; color: var(--green); }
+  #rd .rel span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.7; color: var(--sub); }
+  #rd .rel a:hover b, #rd .rel a:focus-visible b { text-decoration: underline; text-underline-offset: .2em; }
+
+  /* いちばん下の黒い帯（/finish/ と同じ） */
+  #rd .policy { background: var(--ink); padding: 26px 22px; text-align: center; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,.7); }
+  #rd .policy a { color: inherit; margin: 0 10px; text-decoration: none; }
+  #rd .policy a:hover, #rd .policy a:focus-visible { text-decoration: underline; text-underline-offset: .25em; }
+  /* ★ページ独自の帯があるので、共通フッターの上の 44px を消す（CLAUDE.md の決まり） */
+  body .tagc-footer { margin-top: 0; }
+
+  @media (min-width: 768px) {
+    #rd .in { padding: 0 40px; }
+    #rd .hd .in { height: 64px; }
+    #rd .hd .logo { height: 30px; }
+    #rd .bc { padding-top: 24px; }
+    #rd .head { padding-top: 30px; }
+    #rd h1 { font-size: 36px; }
+    #rd .body h2 { margin-top: 52px; font-size: 24px; }
+    #rd .app { padding: 64px 0; }
+    #rd .app .name { font-size: 24px; }
+    #rd .badge img { height: 54px; }
+    #rd .rel { padding: 56px 0 64px; }
+    #rd .rel h2 { font-size: 24px; }
+    #rd .policy { padding: 26px 80px; }
+  }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "初マラソンを走り終えたら やっておくこと",
+  "description": "初マラソンを走り終えたら、完走証とタイムを残す、当日の写真をまとめる、覚えているうちにふりかえりを書く、の3つをやっておくと、2回目のレースにそのまま活かせます。",
+  "inLanguage": "ja",
+  "datePublished": "2026-12-15",
+  "dateModified": "2026-12-15",
+  "author": {
+    "@type": "Organization",
+    "name": "tagc.works",
+    "url": "https://tagc.works/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "tagc.works",
+    "url": "https://tagc.works/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://tagc.works/finish/hatsu-full/"
+  },
+  "image": "https://tagc.works/finish/lp/icon-512.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "tagc.works",
+      "item": "https://tagc.works/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "完走ログ",
+      "item": "https://tagc.works/finish/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "初マラソンを走り終えたら、やっておくこと",
+      "item": "https://tagc.works/finish/hatsu-full/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div id="rd">
+
+  <header class="hd"><div class="in">
+    <a href="../"><img class="logo" src="../lp/logo-reverse.svg" alt="完走ログ" width="172" height="30"></a>
+    <a class="site" href="https://tagc.works/">tagc.works</a>
+  </div></header>
+
+  <main>
+  <div class="in">
+  <nav class="bc" aria-label="パンくずリスト"><a href="../../">tagc.works</a><span class="sep" aria-hidden="true">›</span><a href="../">完走ログ</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">初マラソンを走り終えたら、やっておくこと</span></nav>
+
+  <article>
+  <div class="head">
+    <h1>初マラソンを走り終えたら<br>やっておくこと</h1>
+    <p class="date">書いた日：<time datetime="2026-12-15">2026年12月15日</time></p>
+    <p class="summary">初マラソンを走り終えたら、完走証とタイムを残す、当日の写真をまとめる、覚えているうちにふりかえりを書く、の3つをやっておくと、2回目のレースにそのまま活かせます。</p>
+  </div>
+
+  <div class="body">
+    <h2>完走証とタイムを残す</h2>
+    <p>紙の完走証はその日のうちに写真に撮っておきます。Web で記録証を見る大会なら、確定したあとに PDF かスクリーンショットで残します。最初の記録は、これからの自己ベストを比べる基準になります。</p>
+    <h2>当日の写真をまとめる</h2>
+    <p>スタート前、コースの途中、ゴールのあと。当日の写真は、日常の写真に埋もれる前に、まとめておくとあとで見返しやすくなります。</p>
+    <h2>覚えているうちに、ふりかえりを書く</h2>
+    <ul>
+      <li>どこできつくなったか（何km あたりか）</li>
+      <li>補給は足りたか、何を食べたか</li>
+      <li>前半と後半のペースはどうだったか</li>
+      <li>次に変えたいこと（シューズ・ウェア・練習）</li>
+    </ul>
+    <p>数日たつと細かいことは忘れてしまいます。走った翌日までに、数行でも書いておくのがおすすめです。</p>
+    <h2>次のレースを考える</h2>
+    <p>同じ大会にもう一度出るか、別の大会に出るか。エントリーの受付が始まる時期は大会によって違い、人気の大会は早く締め切られます。気になる大会の受付の時期をメモしておくと、出遅れません。</p>
+    <h2>完走ログでは？</h2>
+    <p>完走ログは、完走証の写真から大会名・タイム・順位を読み取り、その日に撮った写真も自動で並べます。ふりかえりも書いておけます。次に走るレースを入れておけば、あと何日かを表示し、気になる大会のエントリーの受付開始日と締切日を入れておけば、その前の日にお知らせします。</p>
+
+  </div>
+  </article>
+  </div>
+
+  <section class="app"><div class="in">
+    <img class="appicon" src="../lp/icon.png" srcset="../lp/icon.png 256w, ../lp/icon-512.png 512w" sizes="72px" alt="完走ログのアイコン" width="72" height="72" loading="lazy">
+    <p class="name">完走ログ</p>
+    <p class="one">完走証を撮るだけで、大会記録に。トレランもマラソンも。</p>
+    <a class="more" href="../">くわしく見る</a>
+    <!-- ★App Store に出たら、コメントを外す（/finish/index.html と同じとき。build_pages.py の APP_BADGE を直して流し直す）
+    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
+    -->
+  </div></section>
+
+  <section class="rel"><div class="in">
+    <h2>ほかの記事</h2>
+    <ul>
+      <li><a href="../kansosho-seiri/"><b>完走証の整理と保管</b><span>完走証は「紙は大事なものだけ残し、全部を写真で撮って1か所にまとめる」と、場所を取らずに見返せます。</span></a></li>
+      <li><a href="../kirokusho-web/"><b>Web で出る記録証を残しておく方法</b><span>Web で見る記録証は、大会によっては掲載期間が決まっていて、あとから見られなくなることがあります。</span></a></li>
+      <li><a href="../trail-kiroku/"><b>トレランの大会記録の残し方</b><span>トレランの大会記録は、タイムだけでなく、大会の距離・獲得標高・順位、途中でやめた場合はどこまで走ったかを残しておくと、あとで比べられます。</span></a></li>
+      <li><a href="../trail-pb/"><b>トレランの自己ベストはどう考える？</b><span>トレランは大会ごとにコースが違うので、マラソンのように「種目ごとのタイム」で自己ベストを比べにくいスポーツです。</span></a></li>
+      <li><a href="../todofuken/"><b>走った都道府県を数える楽しみ方</b><span>出たレースの開催地を都道府県ごとに数えると、「次はまだ走ったことのない県へ」という大会選びの楽しみが増えます。</span></a></li>
+    </ul>
+  </div></section>
+  </main>
+
+  <div class="policy">
+    <a href="../privacy.html">プライバシーポリシー</a><a href="../terms.html">利用規約</a>
+  </div>
+
+</div>
+
+<!-- FOOTER:START このブロックは tools/footer.html から差し込まれます。ページ側で手を入れないこと -->
+<footer class="tagc-footer">
+<style>
+/* 各ページの footer{} ルールに巻き込まれないよう、背景と色は明示的に打ち消す。
+   薄くするのは内側だけ。外側に opacity をかけると背景ごと薄くなって濁る */
+.tagc-footer{margin:44px 0 0;padding:0;border:0;background:none;color:inherit;
+  font-family:inherit;font-weight:400;font-size:12px;line-height:2;
+  letter-spacing:0;text-align:center}
+.tagc-footer .in{padding:20px 16px 28px}
+.tagc-footer a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+.tagc-footer .s{display:inline-block;width:.9em}
+</style>
+<div class="in">© 2026 <a href="https://tagc.works/">tagc.works</a><span class="s"> </span>生活の困りごとを楽しく解決したい</div>
+</footer>
+<!-- FOOTER:END -->
+</body>
+</html>

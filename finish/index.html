@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <!-- ★完走ログの紹介ページ（App Store のサポート URL を兼ねる）。2026-12-13 に作り直し。
      手本は Claude outputs/finish-web/lp-v2/lp-mock.html（ストアのスクショ第3版と同じ深緑・言葉・画面）。
-     並び：ヘッダー → ファーストビュー → 完走ログとは → こんな悩み → 特長 01〜07 → 記録は、あなたの手もとに → よくある質問 → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
+     並び：ヘッダー → ファーストビュー → 完走ログとは → こんな悩み → 特長 01〜07 → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
      768px でスマホ（1列・特長は文→画面）と PC（左右交互）を切り替える。
      ★完走ログは「超シンプルシリーズ」ではない ── 「超」マーク・シリーズの帯は入れない。
      ★「無料」「広告なし」「値段」「Android」と他社の名前は書かない -->
-<title>完走ログ｜マラソン・トレランの完走証を写真で記録</title>
+<title>完走ログ｜トレラン・マラソンの完走証を写真で記録</title>
 <meta name="description" content="完走証の写真を撮るだけで、大会名・タイム・順位を読み取ります。箱にたまった完走証が、アプリの中ですっきり並びます。">
 <link rel="canonical" href="https://tagc.works/finish/">
 <link rel="icon" href="./lp/icon.png">
@@ -163,6 +163,12 @@
   #lp .faq h3 { margin: 0; font-size: 15px; font-weight: 900; line-height: 1.6; display: flex; gap: 10px; }
   #lp .faq .q { font-family: var(--num); color: var(--green); }
   #lp .faq .qa p { margin-top: 8px; padding-left: 22px; font-size: 14px; line-height: 1.8; color: var(--sub); }
+
+  /* 読みもの（よくある質問の続き。作りは .faq と同じ。一覧は finish/tools/build_pages.py が書き出す） */
+  #lp .reads { padding-top: 0; }
+  #lp .reads h3 a { color: var(--ink); text-underline-offset: .2em; }
+  #lp .reads .qa p { padding-left: 0; }
+  #lp .reads h3 a:hover, #lp .reads h3 a:focus-visible { color: var(--green); }
 
   /* 困ったときは */
   #lp .support { background: var(--cream); padding: 40px 0; text-align: center; }
@@ -574,6 +580,36 @@
       <p>同じ Apple アカウントでサインインした iPhone なら、iCloud から記録が戻ります。</p>
     </div>
   </div></section>
+
+  <!-- READS:START このブロックは finish/tools/build_pages.py が書き出します。ページ側で手を入れないこと -->
+  <section class="faq reads"><div class="in">
+    <h2>読みもの</h2>
+    <div class="qa">
+      <h3><a href="./kansosho-seiri/">完走証の整理と保管</a></h3>
+      <p>完走証は「紙は大事なものだけ残し、全部を写真で撮って1か所にまとめる」と、場所を取らずに見返せます。</p>
+    </div>
+    <div class="qa">
+      <h3><a href="./kirokusho-web/">Web で出る記録証を残しておく方法</a></h3>
+      <p>Web で見る記録証は、大会によっては掲載期間が決まっていて、あとから見られなくなることがあります。</p>
+    </div>
+    <div class="qa">
+      <h3><a href="./trail-kiroku/">トレランの大会記録の残し方</a></h3>
+      <p>トレランの大会記録は、タイムだけでなく、大会の距離・獲得標高・順位、途中でやめた場合はどこまで走ったかを残しておくと、あとで比べられます。</p>
+    </div>
+    <div class="qa">
+      <h3><a href="./trail-pb/">トレランの自己ベストはどう考える？</a></h3>
+      <p>トレランは大会ごとにコースが違うので、マラソンのように「種目ごとのタイム」で自己ベストを比べにくいスポーツです。</p>
+    </div>
+    <div class="qa">
+      <h3><a href="./hatsu-full/">初マラソンを走り終えたら、やっておくこと</a></h3>
+      <p>初マラソンを走り終えたら、完走証とタイムを残す、当日の写真をまとめる、覚えているうちにふりかえりを書く、の3つをやっておくと、2回目のレースにそのまま活かせます。</p>
+    </div>
+    <div class="qa">
+      <h3><a href="./todofuken/">走った都道府県を数える楽しみ方</a></h3>
+      <p>出たレースの開催地を都道府県ごとに数えると、「次はまだ走ったことのない県へ」という大会選びの楽しみが増えます。</p>
+    </div>
+  </div></section>
+  <!-- READS:END -->
 
   <section class="support"><div class="in">
     <h2>困ったときは</h2>
