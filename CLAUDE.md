@@ -249,6 +249,16 @@ google.com, pub-7791812422300435, DIRECT, f08c47fec0942fa0
 
 完走ログ（iOS アプリ）の紹介ページ。`index.html` / `privacy.html` / `terms.html` と `lp/` の画像。
 
+- `finish/kansosho-seiri/` `kirokusho-web/` `trail-kiroku/` `trail-pb/` `hatsu-full/` `todofuken/` — 読みもの6本（2026-12-15）。**手で編集しない。すべて `finish/tools/build_pages.py` の生成物**。
+  本文・タイトル・日付・ほかの記事の一覧は、スクリプトの `ARTICLES` だけを直して流し直す（本文は田口さんの原稿のまま。言い回しを変えるときは田口さんに確かめる）。
+  `finish/index.html` の「読みもの」（`<!-- READS:START -->` 〜 `<!-- READS:END -->`）と、sitemap.xml の `/finish/<読みもの>/` の行・`/finish/` の `<lastmod>` もこれが入れ直す。
+  URL（slug）は公開後は変えない。`--check` で差分の有無だけ見られる。
+  ```bash
+  python3 finish/tools/build_pages.py
+  ```
+  共通フッターは build_pages.py が `tools/footer.html` から直接入れる（build_footer.py の対象には入れていない）。**footer.html を直したら finish の build_pages.py も流す**。
+  **App Store に出たら、`/finish/index.html` のバッジのコメントを外すのと同じときに、スクリプトの `APP_BADGE` のコメントを外して流し直す**（6本の案内ブロックのバッジ）。
+
 ### お知らせのファイル `finish/hitokoto.json`（2026-12-14）
 
 アプリの「このアプリについて」は `https://tagc.works/finish/hitokoto.json` を読み、
