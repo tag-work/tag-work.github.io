@@ -19,8 +19,8 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   eigo-quiz / sansu-quiz と違い別リポジトリにしていないのは、
   hannya-lp リポジトリを hannya.app からのリダイレクト置き場として残しているため
 - `hannya/index.html` — アプリのLP。手で書いているが、「よみもの」一覧と構造化データは生成される
-- `hannya/towa/` `zenbun/` `imi/` `yougo/` `tonaekata/` `oboekata/` `shakyo/` `butsuzo/` —
-  検索の受け皿になる読みものページ（計38ページ）。**手で編集しない。** すべて生成物
+- `hannya/towa/` `zenbun/` `insatsu/` `imi/` `yougo/` `yougo/<語>/` `tonaekata/` `oboekata/` `shakyo/` `butsuzo/` —
+  検索の受け皿になる読みものページ（計54ページ。2026-12-15 に insatsu と用語ページ15本を足した）。**手で編集しない。** すべて生成物
 - `hannya/tools/build_pages.py` — 上のページと sitemap.xml を生成する
 - `tools/footer.html` — **ドメイン全体の共通フッターの実体。文言を直すのはここだけ**
 - `tools/build_footer.py` — そのフッターを対象ページの
@@ -46,7 +46,7 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   **アプリを公開したら `released` を true にして流し直す**（アイコンか LP が無いとエラーで止まる。mochimono のアイコンは `mochimono/lp/icon.png`）。
   kaimono のブラウザ版（`html.is-list`）では帯を隠す。帯のクラスは `ts-` で始める（kaimono の `.name` などとぶつけない）。
   シリーズの言葉（2026-12-05 田口さん決定）：見出し「よく使うアプリから、いらないものを引きました。」／約束「登録しない・迷わない・邪魔されない」。**「広告なし」とは書かない**
-  **★シリーズの外のページにも出す**（2026-12-14）：`hannya/index.html`・`yasumidori/index.html`・**hannya/ の読みものページ38本**。
+  **★シリーズの外のページにも出す**（2026-12-14）：`hannya/index.html`・`yasumidori/index.html`・**hannya/ の読みものページ54本**（2026-12-15 時点）。
   ここでは self_id なしでシリーズを全部並べ、先頭のひとことは「同じ作者の、毎日使うアプリ」（上の見出しの文は出さない）。
   文言は `build_series.py` の `LEAD_SERIES` ／ `LEAD_OTHER` の1か所。読みものページは `build_pages.py` の出力を glob で拾うので、ページが増えても自動で入る。
   読みものページには共通フッターが無いので、**`build_pages.py` が自分の `<footer>` の直前に空のマーカーを出し**、そこへ入れる。
@@ -83,14 +83,16 @@ python3 tools/build_footer.py
 ./deploy.sh top "..."
 ```
 
-生成されるもの（38ページ）:
+生成されるもの（54ページ）:
 
 | URL | 中身 | 原資 |
 |---|---|---|
 | `towa/` | 般若心経とは（成立・歴史・宗派） | スクリプト内の散文 |
 | `zenbun/` | 全文（ふりがな・現代語訳） | `sutra.ts` `sutra_ruby_all.ts` |
+| `insatsu/` | 全文（ふりがな付き・印刷用 A4 縦書き）。印刷すると全文だけが A4 縦1枚に出る（本文 18pt、句の途中で列を折らない） | `sutra.ts` `sutra_ruby_all.ts`（zenbun と同じ `ruby()`） |
 | `imi/` | 意味（9つの場面） | `sutra.ts` |
 | `yougo/` | 用語集15語 | スクリプト内 `GLOSSARY` |
+| `yougo/<語>/` ×15 | 言葉ごとのページ（意味・お経のどこに出るか・その場面の現代語訳・あわせて知りたい言葉） | `GLOSSARY` ＋ `sutra.ts`。URL は `TERM_SLUG` |
 | `tonaekata/` | 唱え方 | スクリプト内 `STEPS` |
 | `oboekata/` | 覚え方 | `sutra.ts` ＋ `OBOE_STEPS` |
 | `shakyo/` | 写経（印刷用の手本つき） | `sutra.ts` ＋ `SHAKYO_STEPS` |
@@ -99,6 +101,13 @@ python3 tools/build_footer.py
 守ること:
 
 - **生成物を手で直さない。** 直すならアプリ側のデータか、スクリプト内の定数
+- **更新日はスクリプトの `MODIFIED` の1か所で決める**（2026-12-15）。Article の `dateModified`・各ページの「このページについて」の更新日・
+  sitemap.xml の `<lastmod>` が全部これになる。**本文や定数を直したら `MODIFIED` を上げてから流す**。
+  `datePublished` は、そのページの index.html が最初に commit された日を git から読む（手で書かない）
+- 各ページの h1 の下の「要約」は `SUMMARY`、「このページについて」は `ABOUT_MAKER` ／ `ABOUT_TEXT`（田口さんの原稿。言い回しを変えるときは確かめる）。
+  meta description・og:description は要約にそろう（120字をこえるときは1文目だけ）。仏さま30体には要約を入れていない
+- 用語ページの要約は `GLOSSARY` の説明の1文目（25字未満なら2文目まで）、「どういう意味？」は残りの文だけ。残りが無い語はその節を出さない
+- 用語ページの URL は `TERM_SLUG` で決めている。**公開後は変えない**。お経のデータで字が違う語は `TERM_FORMS`（「呪」はデータでは「咒」）
 - `hannya/index.html` の「よみもの」セクションと `<!-- LD:START -->` の中身も生成される。
   記事を足すときはスクリプトの `HUBS` に1行足せばLPのリンクも sitemap も揃う
 - sitemap.xml の `/hannya/` 行はスクリプトが入れ直す。手で足さない
@@ -110,7 +119,7 @@ python3 tools/build_footer.py
   `imi/` と内容が重なって共食いするため
 - `hannya/index.html` の共通フッター（`FOOTER:START` 〜 `FOOTER:END`）は `</body>` の直前にあり、
   `build_pages.py` が書き換える `<section class="read">` と `<!-- LD:START -->` の外側なので流し直しても消えない。
-  ただし **読みもの38ページには共通フッターを入れていない。**
+  ただし **読みもの54ページには共通フッターを入れていない。**
   入れるなら `build_pages.py` 側のテンプレートに足すこと（生成物を手で直さない）
 
 ## デザイン
@@ -184,7 +193,7 @@ google-play-badge-ja.png   Google Partner Marketing Hub → Get it on Google Pla
   ★**人がチェックして Submit する**（2026-09-10。★CC がここで正しく止まりました）
 - ★**読みものページ（`hannya/oboekata/`）は生成物です。**★HTML を手で直さない ──
   `hannya/tools/build_pages.py` の `cta()` を直して流し直すこと。
-  ★**コミットは2つに分ける**（①スクリプト ②38ページの再生成）
+  ★**コミットは2つに分ける**（①スクリプト ②読みものページの再生成）
 - ★★**バッジを置いたら、ページ側の `img` 規則が当たっていないか確かめること**（2026-09-11）。
   ★実際に踏みました ── `build_pages.py` の `.cta img{…border-radius:16px}` は
   **アプリアイコン用**でしたが、**バッジも `.cta` の中にある**ので角丸を拾い、

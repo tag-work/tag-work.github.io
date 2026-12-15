@@ -1145,13 +1145,34 @@ def term_hits(name, sutra):
     return hits
 
 
-def term_summary(d):
-    """用語集の説明の1文目。短い（25字未満）ときは2文目まで。"""
-    parts = [x + "。" for x in d.split("。") if x]
-    s = parts[0]
-    if len(s) < 25 and len(parts) > 1:
-        s += parts[1]
-    return s
+def sentences(d):
+    """「。」で文に分ける。かぎかっこの中の「。」では切らない（羯諦の説明など）。"""
+    out, buf, depth = [], "", 0
+    for ch in d:
+        buf += ch
+        if ch in "「『（":
+            depth += 1
+        elif ch in "」』）":
+            depth = max(0, depth - 1)
+        elif ch == "。" and depth == 0:
+            out.append(buf); buf = ""
+    if buf.strip():
+        out.append(buf)
+    return out
+
+
+def term_split(d):
+    """(要約, 残りの文)。要約は1文目、短い（25字未満）ときは2文目まで。残りは「どういう意味？」に出す。"""
+    parts = sentences(d)
+    k = 2 if len(parts[0]) < 25 and len(parts) > 1 else 1
+    return "".join(parts[:k]), "".join(parts[k:])
+
+
+# 言葉のページは導入文が無いので、要約の箱の下の空白を h2 の上の間隔（46px）だけにする
+TERM_CSS = """
+header.hd{padding-bottom:0}
+main{padding-top:0}
+"""
 
 
 def page_yougo_term(idx, sutra):
@@ -1159,7 +1180,9 @@ def page_yougo_term(idx, sutra):
     slug = TERM_SLUG[n]
     path = f"yougo/{slug}/"
     title = f"{n}（{y}）の意味｜般若心経の言葉"
-    summ = term_summary(d)
+    summ, rest = term_split(d)
+    # 要約に使わなかった文だけを「どういう意味？」に出す。残りが無い語は節ごと出さない
+    meaning = (f'<h2><span class="n">意味</span>どういう意味？</h2>\n<p>{esc(rest)}</p>\n' if rest else "")
     desc = summary_desc(summ)
     bc, bcld = crumbs([("用語集", "yougo/"), (n, path)], up="../../")
     hits = term_hits(n, sutra)
@@ -1190,16 +1213,14 @@ def page_yougo_term(idx, sutra):
                                        "url": f"{BASE}/yougo/"}})
 
     return head(title, desc, path, article_ld(title, desc, path) + term_ld + bcld,
-                up="../../") + f"""{bc}
+                up="../../", extra_css=TERM_CSS) + f"""{bc}
 <header class="hd"><div class="wrap">
   <h1>{esc(n)}（{esc(y)}）の意味</h1>
   {sum_html(summ)}
 </div></header>
 <main><div class="wrap">
 
-<h2><span class="n">意味</span>どういう意味？</h2>
-<p>{esc(d)}</p>
-
+{meaning}
 <h2><span class="n">本文</span>お経のどこに出てくる？</h2>
 {occ}
 
@@ -1233,6 +1254,7 @@ INSATSU_CSS = """
   font-size:22px;line-height:2.4;letter-spacing:.14em;height:600px}
 .tate ruby rt{font-size:.48em;color:var(--ink-soft);font-family:inherit;font-weight:500;letter-spacing:0}
 .tate .sp{display:inline-block;width:1px;height:1em}
+.tate .ku{white-space:nowrap}
 @page{size:A4 portrait;margin:14mm 14mm}
 @media print{
   html,body{background:#fff}
@@ -1250,7 +1272,10 @@ def page_insatsu(sutra):
     desc = summary_desc(SUMMARY["insatsu/"])
     bc, bcld = crumbs([("全文（ふりがな付き・印刷用）", "insatsu/")])
     # 本文とふりがなは zenbun の「全文を通して読む」と同じデータ・同じ ruby()・同じ行の区切り
-    tate = "".join(f'{ruby(l)}<span class="sp"></span>' for s in sutra for l in s["lines"])
+    # 句（データの空白で区切られた単位）ごとに span.ku で包み、句の途中では列を折らない
+    sp = '<span class="sp"></span>'
+    tate = "".join("".join(f'<span class="ku">{k}</span>{sp}' for k in ruby(l).split(sp))
+                   for s in sutra for l in s["lines"])
 
     return head(title, desc, "insatsu/", article_ld(title, desc, "insatsu/") + bcld,
                 extra_css=INSATSU_CSS) + f"""{bc}
