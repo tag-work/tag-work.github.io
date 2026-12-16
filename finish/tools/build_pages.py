@@ -12,7 +12,7 @@
 
 守ること:
   - 生成されたページを手で直さない。本文・タイトル・日付はこのファイルの ARTICLES だけを直す
-  - 本文は田口さんの原稿のまま（2026-12-15）。言い回しを変えるときは田口さんに確かめる
+  - 本文は田口さんの原稿のまま（2026-12-15・AI の2本は 2026-12-16）。言い回しを変えるときは田口さんに確かめる
   - 「無料」「広告なし」「値段」「Android」・他社の名前・実在の大会名は書かない（--check でも止まる）
   - 共通フッターは tools/footer.html をそのまま入れる（build_footer.py が入れるものと同じ文字）。
     footer.html を直したら、このスクリプトも流し直す
@@ -33,13 +33,54 @@ BASE = "https://tagc.works/finish/"
 IMAGE = BASE + "lp/icon-512.png"
 
 PUBLISHED = "2026-12-15"
-MODIFIED = "2026-12-15"     # 本文を直したら上げる（sitemap の <lastmod> もこれになる）
+MODIFIED = "2026-12-16"     # 本文を直したら上げる（sitemap の <lastmod> もこれになる）
 
 BANNED = ["無料", "広告なし", "値段", "Android"]
+# アプリの中で AI が動くと読める言い方は書かない（2026-12-16）
+BANNED_PHRASES = ["AI が予想します", "AI が選びます"]
 
 ONE_LINER = "完走証を撮るだけで、大会記録に。トレランもマラソンも。"
 
-# 本文のブロック: ("p", 文) / ("ul", [項目, ...])
+# 相談文の例（コピーできる枠に入れる。大会名は ○○・△△・□□ の架空のまま）
+EX_G = """次に出る大会の候補を3〜5つ挙げてください。
+
+# これまでのレース（新しい順）
+- 2026/10/12 ○○トレイル（長野県） トレイル 32km +1,900m 5:48:10 総合 120位/410人
+- 2026/05/17 △△マラソン（静岡県） フル 42.195km 4:05:33
+
+# これから走る予定
+- 2027/03/14 □□ハーフマラソン（東京都）
+
+# 希望
+- 時期：2027年4〜6月
+- 種類：トレイル 30〜50km
+- 場所：関東から日帰りか1泊
+- ねらい：まだ走っていない県
+
+# お願い
+- 上の予定と日程がかぶらないものにしてください
+- それぞれ、開催時期・距離・獲得標高・おすすめの理由を表にしてください
+- 分からない条件があっても聞き返さず、仮に決めて提案してください。最後に、どう仮定したかを短く書いてください"""
+
+EX_H = """次のレースのタイムを予想してください。
+
+# 出るレース
+- ○○トレイル（2027/05/16・長野県） トレイル 45km +2,800m
+
+# これまでの完走（同じ種類・新しい順）
+- 2026/10/12 △△トレイル トレイル 32km +1,900m 5:48:10 総合 120位/410人（上位30％）
+- 2026/06/07 □□スカイレース トレイル 25km +1,600m 4:12:44 総合 77位/126人（上位62％）
+
+# この大会の前回
+- はじめて
+
+# お願い
+- 過去の自分の上位％と、この大会の過去のリザルトから、ゴールタイムを幅をもたせて予想してください
+- 根拠を短く書いてください
+- 分からない条件があっても聞き返さず、仮に決めて予想してください。最後に、どう仮定したかを短く書いてください"""
+
+# 本文のブロック: ("p", 文) / ("ul", [項目, ...]) / ("ex", 相談文の例) / ("note", 小さい注) / ("see", 関連する記事の slug)
+# 記事ごとの "published" があれば、それが書いた日（無ければ PUBLISHED）
 ARTICLES = [
     {
         "slug": "kansosho-seiri",
@@ -222,6 +263,85 @@ ARTICLES = [
         ],
         "faq": [],
     },
+    {
+        "slug": "ai-taikai-erabi",
+        "name": "AI に次の大会選びを相談するときの聞き方",
+        "title": "AI に次の大会選びを相談するときの聞き方｜完走ログ",
+        "h1": "AI に次の大会選びを<br>相談するときの聞き方",
+        "published": "2026-12-16",
+        "summary": "AI に大会選びを相談するときは、これまでのレース（日付・大会名・距離・獲得標高・タイム・順位）と、次の希望（時期・種類・場所・ねらい）をまとめて1回で渡すと、聞き返されずに具体的な候補が返ってきやすくなります。日程・締切・参加資格は、AI の答えをそのまま信じず、大会の公式の案内でたしかめましょう。",
+        "sections": [
+            ("なぜ「まとめて1回で」渡すといい？", [
+                ("p", "AI は、書かれていないことを推測するか、聞き返してきます。走力や好み、すでに決まっている予定が分からないままだと、だれにでも当てはまる有名な大会を挙げがちです。これまでの記録と希望を最初にまとめて渡すと、自分に合った候補が1回で返ってきやすくなります。"),
+            ]),
+            ("何を書けばいい？", [
+                ("ul", [
+                    "これまでのレース：新しい順に5〜10件。日付・大会名・都道府県・種類（フル・ハーフ・トレイルなど）・距離・獲得標高・タイム・順位（完走者の数も分かれば）",
+                    "これから出る予定の大会：日程がかぶらないようにするため",
+                    "希望：時期、距離や種類、場所や移動のしかた、ねらい（自己ベスト・はじめての距離・まだ走っていない県・景色など）",
+                    "避けたいこと：苦手な季節や、出られない日など",
+                ]),
+            ]),
+            ("相談文の例", [
+                ("ex", EX_G),
+                ("note", "（例の大会名と記録は架空です）"),
+            ]),
+            ("AI の答えで、たしかめることは？", [
+                ("p", "開催日・エントリーの期間・定員・参加資格・制限時間や関門は、年によって変わります。名前が変わったり、開催されなくなったりした大会もあります。AI は古い情報やまちがいを答えることがあるので、気になった大会は、必ず大会の公式の案内でたしかめましょう。"),
+            ]),
+            ("完走ログでは？", [
+                ("p", "完走ログは、これまでの完走・これから走る大会・気になる大会・まだ取っていないバッジから、この相談文を自動で作ります。時期・種類・ねらい・場所などの希望も選べます。相談文はコピーして、ふだん使っている AI に貼り付けて使います（アプリの中で AI が答えるわけではありません）。名前・ゼッケン・写真・住所・ヘルスケアの値は、相談文に入れません。"),
+            ]),
+        ],
+        "faq": [
+            ("大会の情報は AI に任せていいですか？",
+             "候補を出したり比べたりするのは任せて、日程・締切・参加資格は必ず大会の公式の案内でたしかめてください。"),
+            ("どの AI でも使えますか？",
+             "文章を貼り付けて質問できる AI なら使えます。"),
+        ],
+    },
+    {
+        "slug": "ai-time-yosou",
+        "name": "AI にレースのタイムを予想してもらうときの聞き方",
+        "title": "AI にレースのタイムを予想してもらうときの聞き方｜完走ログ",
+        "h1": "AI にレースのタイムを<br>予想してもらうときの聞き方",
+        "published": "2026-12-16",
+        "summary": "AI にタイムを予想してもらうときは、同じ種類のレースの記録と、順位から出した「上位何％」、出る大会の距離・獲得標高、前に同じ大会に出たときの記録をまとめて渡すと、根拠のある予想が返ってきやすくなります。予想は目安なので、関門や制限時間は大会の公式の案内でたしかめましょう。",
+        "sections": [
+            ("なぜ「上位何％」が役に立つ？", [
+                ("p", "トレランは大会ごとにコースの条件が違うので、ちがう大会のタイムをそのまま比べても、速くなったかどうかは分かりません。完走した人の中で何％の位置だったかは、大会をまたいで比べやすい目安です。たとえば 126人中77位なら、上位62％です。出る大会の過去のリザルトで、同じくらいの順位の人のタイムを見ると、自分のタイムの見当がつきます。"),
+                ("see", "trail-pb"),
+            ]),
+            ("何を書けばいい？", [
+                ("ul", [
+                    "出る大会：大会名・日付・種類・距離・獲得標高・都道府県・大会ページの URL（分かれば）",
+                    "同じ種類の完走記録：新しい順に最大10件。日付・大会名・距離・獲得標高・タイム・総合順位と完走者の数・上位何％",
+                    "同じ大会に前に出たときの記録：年・タイム・順位（はじめてなら「はじめて」）",
+                    "同じ種類の自己ベスト",
+                    "途中でやめたレースや、出なかったレースは入れない：完走した記録だけのほうが比べやすくなります",
+                ]),
+            ]),
+            ("マラソンとトレランで、何がちがう？", [
+                ("p", "マラソンは距離が決まっているので、同じ種目の記録や、ハーフ・10km の記録から見当をつけやすいレースです。トレランは獲得標高・路面・天気でかかる時間が大きく変わるので、距離だけでなく、獲得標高と上位何％をいっしょに渡すのがおすすめです。"),
+            ]),
+            ("相談文の例", [
+                ("ex", EX_H),
+                ("note", "（例の大会名と記録は架空です）"),
+            ]),
+            ("予想を使うときに気をつけることは？", [
+                ("p", "予想は目安です。当日の天気や体調、コースの変更で大きく変わります。関門や制限時間は、大会の公式の案内でたしかめてください。予想は目標タイムとして書いておき、走り終えたら実際のタイムと比べると、次の予想の手がかりになります。"),
+            ]),
+            ("完走ログでは？", [
+                ("p", "完走ログは、これから走る大会の画面の「この大会のタイムを AI に聞く」から、これまでの記録・上位何％・前に出たときの記録・自己ベストを入れた相談文を自動で作ります。その場で直してからコピーし、ふだん使っている AI に貼り付けて使います。返ってきた予想は、目標タイムとして書いておけます。"),
+            ]),
+        ],
+        "faq": [
+            ("AI の予想は当たりますか？",
+             "目安として使ってください。天気や体調、コースの変更で大きく変わります。"),
+            ("完走者の数が分からないときは？",
+             "順位だけでも書いておけば手がかりになります。分からない項目は書かなくてかまいません。"),
+        ],
+    },
 ]
 
 # App Store に出たら、コメントを外す（/finish/index.html のバッジと同じとき）
@@ -253,6 +373,10 @@ def jp_date(d: str) -> str:
     return f"{int(y)}年{int(m)}月{int(dd)}日"
 
 
+def pub(a: dict) -> str:
+    return a.get("published", PUBLISHED)
+
+
 def url_of(a: dict) -> str:
     return f"{BASE}{a['slug']}/"
 
@@ -272,7 +396,7 @@ def jsonld(a: dict) -> list[dict]:
         "headline": plain(a["h1"]),
         "description": a["summary"],
         "inLanguage": "ja",
-        "datePublished": PUBLISHED,
+        "datePublished": pub(a),
         "dateModified": MODIFIED,
         "author": org,
         "publisher": org,
@@ -345,6 +469,18 @@ CSS = """  :root {
   #rd .body ul { margin-top: 14px; padding-left: 1.3em; }
   #rd .body li { margin-top: 8px; font-size: 16px; line-height: 1.85; }
   #rd .body li::marker { color: var(--green); }
+  #rd .body .note { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--sub); }
+  #rd .body .see { font-size: 15px; }
+  #rd .body .see a { color: var(--green); font-weight: 700; text-underline-offset: .2em; }
+
+  /* 相談文の例（コピーできる枠） */
+  #rd .ex { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px 16px; }
+  #rd .ex .copy {
+    display: block; margin: 0 0 4px auto; background: #fff; color: var(--green); border: 1px solid var(--green);
+    border-radius: 16px; padding: 4px 14px; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.6; cursor: pointer;
+  }
+  #rd .ex .copy[hidden] { display: none; }
+  #rd .ex pre { margin: 0; font-family: inherit; font-size: 14px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 
   /* よくある質問（/finish/ と同じ作り） */
   #rd .faq h2 { margin-bottom: 18px; }
@@ -401,11 +537,39 @@ CSS = """  :root {
   }"""
 
 
+# 相談文の例の「コピー」ボタン。押したら2秒だけ「コピーしました」
+COPY_JS = """<script>
+(function () {
+  if (!navigator.clipboard || !navigator.clipboard.writeText) return;
+  document.querySelectorAll("#rd .ex").forEach(function (box) {
+    var b = box.querySelector(".copy"), t = box.querySelector("pre"), timer;
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      navigator.clipboard.writeText(t.textContent).then(function () {
+        b.textContent = "コピーしました";
+        clearTimeout(timer);
+        timer = setTimeout(function () { b.textContent = "コピー"; }, 2000);
+      });
+    });
+  });
+})();
+</script>"""
+
+
 def blocks_html(blocks) -> str:
     out = []
     for kind, v in blocks:
         if kind == "p":
             out.append(f"    <p>{esc(v)}</p>")
+        elif kind == "ex":
+            # JS が使えるとき（navigator.clipboard があるとき）だけ、ボタンの hidden を外す
+            out.append('    <div class="ex">\n      <button type="button" class="copy" hidden aria-live="polite">コピー</button>\n'
+                       f'      <pre>{esc(v)}</pre>\n    </div>')
+        elif kind == "note":
+            out.append(f'    <p class="note">{esc(v)}</p>')
+        elif kind == "see":
+            o = next(x for x in ARTICLES if x["slug"] == v)
+            out.append(f'    <p class="see">関連：<a href="../{v}/">{esc(o["name"])}</a></p>')
         else:
             out.append("    <ul>\n" + "\n".join(f"      <li>{esc(x)}</li>" for x in v) + "\n    </ul>")
     return "\n".join(out)
@@ -425,6 +589,7 @@ def page(a: dict) -> str:
         for o in ARTICLES if o is not a)
     lds = "\n".join(ld(x) for x in jsonld(a))
     footer = FOOTER_HTML.read_text(encoding="utf-8").strip()
+    copy_js = COPY_JS
     return f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -467,7 +632,7 @@ def page(a: dict) -> str:
   <article>
   <div class="head">
     <h1>{a["h1"]}</h1>
-    <p class="date">書いた日：<time datetime="{PUBLISHED}">{jp_date(PUBLISHED)}</time></p>
+    <p class="date">書いた日：<time datetime="{pub(a)}">{jp_date(pub(a))}</time></p>
     <p class="summary">{esc(a["summary"])}</p>
   </div>
 
@@ -500,6 +665,7 @@ def page(a: dict) -> str:
 
 </div>
 
+{copy_js if any(k == "ex" for _, b in a["sections"] for k, _ in b) else ""}
 {footer}
 </body>
 </html>
@@ -540,7 +706,7 @@ def update_sitemap(text: str) -> str:
 
 
 def check_words(name: str, text: str) -> None:
-    hits = [w for w in BANNED if w in text]
+    hits = [w for w in BANNED + BANNED_PHRASES if w in text]
     if hits:
         raise SystemExit(f"{name} に書かない言葉があります: {hits}")
 
