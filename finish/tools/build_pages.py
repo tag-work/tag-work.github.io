@@ -7,6 +7,7 @@
 
 生成するもの:
   finish/<slug>/index.html           読みもの（ARTICLES の数だけ）
+  finish/race/<大会>/index.html       レースレポ（RACES の数だけ。2026-12-18〜）
   finish/index.html の READS ブロック  「読みもの」の一覧（<!-- READS:START --> 〜 <!-- READS:END -->）
   sitemap.xml の /finish/<slug>/ の行  と /finish/ の行の <lastmod>
 
@@ -350,6 +351,91 @@ APP_BADGE = """<!-- ★App Store に出たら、コメントを外す（/finish/
     <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
     -->"""
 
+# ── レースレポ（2026-12-18）──────────────────────────────────────────
+# /finish/race/<slug>/ に書き出す。読みもの（ARTICLES）とは別の一覧にして、
+# 読みものの「ほかの記事」や /finish/ の「読みもの」には混ぜない（/finish/ には「レースレポ」の節を別に出す）。
+#   - 本文は田口さんの原稿のまま（Claude outputs/race-<slug>/ の .md）
+#   - ★タイム・順位・ゼッケン・名前は、本文・表・alt・JSON-LD・画像のどこにも出さない（田口さんの指示）
+#   - 完走ログの画面写真・記録証の写真は載せない
+#   - 写真は img/ に長辺 1200px の WebP（メタデータなし）。og は 1200x630 の JPEG
+#   - 本文のブロックは ARTICLES と同じ ("p", 文) / ("ul", [...]) に、("img", ファイル名, alt, 幅, 高さ) を足したもの
+#   - 実在の大会名・アルトラ（シューズ）の名前は、レースレポでは出してよい（2026-12-18 田口さん決定）
+RACE_BANNED = ["3:48", "77位", "126人", "ゼッケン"]   # 記録が出ていないかの見張り（ページ全体）
+
+RACES = [
+    {
+        "slug": "race/kumano-2026",
+        "name": "熊野古道トレイルランニングレース2026",
+        "title": "熊野古道トレイルランニングレース2026 参加レポ｜雨で49.7kmが25.2kmに｜完走ログ",
+        "description": "2026年12月6日の熊野古道トレイルランニングレースに出たレポ。雨でロングコースが49.7kmから25.2kmに短縮。七里御浜、地鶏うどんとめはり寿司、エイドの茶がゆ、ゴール後のラーメン、次に出る人への宿・移動のメモ。",
+        "h1": "熊野古道トレイルランニングレース2026<br>雨で25.2kmになった日の記録",
+        "published": "2026-12-18",
+        "modified": "2026-12-18",
+        "summary": "2026年12月6日の熊野古道トレイルランニングレース（KUMANO OLD TRAILS 2026）に、ロングコースで出ました。前日の雨予報で、49.7kmのロングコースはミドルと同じ25.2kmに短縮。世界遺産の道と石の浜、地元のごはん、エイドの茶がゆが心に残る大会でした。",
+        "facts": [
+            ("大会", "熊野古道トレイルランニングレース（KUMANO OLD TRAILS 2026）"),
+            ("日付", "2026年12月6日（日）"),
+            ("種目", "ロングコース（本来49.7km → 天候不良のためミドルと同じ25.2kmに短縮）"),
+            ("スタート", "6:00（短縮後も変わらず）"),
+            ("天気", "雨"),
+        ],
+        "hero": ("cedar-trail.webp", "杉林の中を通る熊野古道の石畳", 900, 1200),
+        "og": "og.jpg",
+        "sections": [
+            ("なぜこの大会に出た？", [
+                ("p", "世界遺産の熊野古道を走ってみたかったのと、景色がいいと評判だったからです。"),
+            ]),
+            ("前の日：熊野市駅のまわり", [
+                ("p", "熊野市駅から近い世界遺産の海岸、七里御浜でまず感動しました。砂浜ではなく、見たことのない石だらけの浜です。石はどれもまん丸で、熊野川から流れてきた石が磨かれて丸くなったのだそう。この浜が20kmほど続いていると聞いて驚きました。"),
+                ("img", "shichirimihama.webp", "丸い石が敷きつめられた七里御浜の波打ちぎわ", 900, 1200),
+                ("p", "ごはんもおいしかったです。地鶏うどん、古代米のおにぎり、ご当地のめはり寿司を食べました。"),
+                ("img", "jidori-udon.webp", "地鶏がのったうどん", 900, 1200),
+                ("img", "meharizushi.webp", "高菜の葉で包んだめはり寿司と、古代米のおにぎり", 900, 1200),
+                ("p", "ただ、前の晩の夕食は、熊野市の飲食店がほとんど予約でいっぱいで入れず、コンビニのごはんに。ここは悔いが残っています。"),
+            ]),
+            ("コースはどう変わった？", [
+                ("p", "前日、会場に「天候不良のため、ロングコースはミドルコースと同じ25.2kmに変更。スタートは6:00のまま」という手書きの案内が出ていました。49.7kmを走るつもりで来ていたので少し残念でしたが、雨の山を考えると納得です。"),
+                ("img", "course-change.webp", "ロングコースを25.2kmに変更すると書かれた手書きの案内", 900, 1200),
+            ]),
+            ("レースはどうだった？", [
+                ("p", "まだ暗い6時にスタート。"),
+                ("p", "まわりのペースがわりと速く、つられて速めに入りました。途中のゆるくて長い登りは、ほとんど歩かずに走れたのはよかったところです。"),
+                ("img", "start.webp", "まだ暗いスタート地点に集まるランナーたち（後ろ姿）", 1200, 900),
+                ("img", "mountain-view.webp", "雲がかかった熊野の山並み", 900, 1200),
+                ("p", "そのぶん後半はエネルギー切れ。雨に濡れながら、なんとかゴールしました。ゴール前ではたくさん抜かれました（笑）。途中で少しだけコースをロストしたのも反省点です。"),
+                ("p", "エイドの茶がゆがおいしくて、冷えた体にしみました。"),
+                ("img", "chagayu.webp", "エイドでもらった茶がゆ", 900, 1200),
+            ]),
+            ("装備と補給で、よかったこと・失敗したこと", [
+                ("ul", [
+                    "よかった：アルトラのシューズにしたら、いつもよりダメージが少なかった。扁平足なので、つま先の広いものが合うようです",
+                    "失敗：前半を速く入りすぎて、後半にエネルギー切れ。次は前半を抑えて、早めに補給する",
+                ]),
+            ]),
+            ("参加賞とゴールのあと", [
+                ("p", "参加記念のみかんのつかみ取りが楽しく、みかんもおいしかったです。参加賞の麻のカバンは、荷物がしっかり入って普段も使えます。"),
+                ("img", "mikan.webp", "つかみ取り用のみかんが入った箱", 775, 770),
+                ("p", "ゴールのあとは、ふるまいのラーメンが待っていました。雨で冷えた体には何よりのごちそうです。ただ、残念ながら温泉には入れませんでした。"),
+                ("img", "ramen.webp", "ゴールのあとにふるまわれたラーメン", 900, 1200),
+            ]),
+            ("次に走る人へ（次の自分へ）", [
+                ("ul", [
+                    "前の晩の夕食は、早めに予約しておく",
+                    "温泉つきの宿に泊まる",
+                    "移動はバスより、レンタカーが楽そう",
+                    "前半は抑えめに。雨の日は特に、補給を早めに",
+                    "次こそ49.7kmのロングコースを走りたい",
+                ]),
+            ]),
+            ("完走証はどう残した？", [
+                ("p", "大会の完走証は、完走ログに写真を撮って残しました。大会名・種目・タイム・順位を読み取ってくれるので、雨で短縮になったこの大会も、あとから見返せます。"),
+            ]),
+        ],
+        "related": ["kansosho-seiri", "kirokusho-web"],
+    },
+]
+
+
 READS_START = "<!-- READS:START このブロックは finish/tools/build_pages.py が書き出します。ページ側で手を入れないこと -->"
 READS_END = "<!-- READS:END -->"
 READS_RE = re.compile(r"<!-- READS:START.*?<!-- READS:END -->", re.S)
@@ -559,13 +645,17 @@ COPY_JS = """<script>
 
 def blocks_html(blocks) -> str:
     out = []
-    for kind, v in blocks:
+    for kind, *rest in blocks:
+        v = rest[0] if len(rest) == 1 else tuple(rest)
         if kind == "p":
             out.append(f"    <p>{esc(v)}</p>")
         elif kind == "ex":
             # JS が使えるとき（navigator.clipboard があるとき）だけ、ボタンの hidden を外す
             out.append('    <div class="ex">\n      <button type="button" class="copy" hidden aria-live="polite">コピー</button>\n'
                        f'      <pre>{esc(v)}</pre>\n    </div>')
+        elif kind == "img":
+            fn, alt, w, h = v
+            out.append(img_html(fn, alt, w, h, lazy=True))
         elif kind == "note":
             out.append(f'    <p class="note">{esc(v)}</p>')
         elif kind == "see":
@@ -673,15 +763,175 @@ def page(a: dict) -> str:
 """
 
 
+def img_html(fn: str, alt: str, w: int, h: int, lazy: bool) -> str:
+    cls = "ph tall" if h > w else "ph"
+    load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
+    return f'    <figure class="{cls}"><img src="./img/{fn}" alt="{esc(alt)}" width="{w}" height="{h}"{load}></figure>'
+
+
+RACE_CSS = """
+  /* レースレポ：表と写真 */
+  #rd .facts { width: 100%; margin-top: 22px; border-collapse: collapse; font-size: 15px; line-height: 1.75; }
+  #rd .facts th, #rd .facts td { border-top: 1px solid var(--line); padding: 10px 0; text-align: left; vertical-align: top; }
+  #rd .facts tr:last-child th, #rd .facts tr:last-child td { border-bottom: 1px solid var(--line); }
+  #rd .facts th { width: 5.5em; padding-right: 12px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  #rd .ph { margin: 22px 0 0; }
+  #rd .ph img { width: 100%; height: auto; border-radius: 14px; background: var(--cream); }
+  #rd .ph.tall img { max-width: 480px; margin: 0 auto; }
+  #rd .hero-ph { margin-top: 26px; }"""
+
+
+def race_url(r: dict) -> str:
+    return f"{BASE}{r['slug']}/"
+
+
+def race_jsonld(r: dict) -> list[dict]:
+    u = race_url(r)
+    org = {"@type": "Organization", "name": "tagc.works", "url": "https://tagc.works/"}
+    return [{
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": r["title"],
+        "description": r["description"],
+        "inLanguage": "ja",
+        "datePublished": r["published"],
+        "dateModified": r["modified"],
+        "author": org,
+        "publisher": org,
+        "mainEntityOfPage": {"@type": "WebPage", "@id": u},
+        "image": f"{u}img/{r['og']}",
+    }, {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "tagc.works", "item": "https://tagc.works/"},
+            {"@type": "ListItem", "position": 2, "name": "完走ログ", "item": BASE},
+            {"@type": "ListItem", "position": 3, "name": "レースレポ", "item": BASE + "#race-report"},
+            {"@type": "ListItem", "position": 4, "name": r["name"], "item": u},
+        ],
+    }]
+
+
+def race_page(r: dict) -> str:
+    """読みもののページ（page）と同じ作り。深さが1つ深いので、相対パスは ../../ から"""
+    u = race_url(r)
+    P = "../../"
+    secs = "\n".join(f"    <h2>{esc(h)}</h2>\n{blocks_html(b)}" for h, b in r["sections"])
+    facts = "\n".join(f"      <tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in r["facts"])
+    fn, alt, w, h = r["hero"]
+    hero = img_html(fn, alt, w, h, lazy=False).replace('class="ph', 'class="ph hero-ph', 1)
+    by_slug = {a["slug"]: a for a in ARTICLES}
+    rel = "\n".join(
+        f'      <li><a href="{P}{s}/"><b>{esc(by_slug[s]["name"])}</b><span>{esc(first_sentence(by_slug[s]["summary"]))}</span></a></li>'
+        for s in r["related"])
+    lds = "\n".join(ld(x) for x in race_jsonld(r))
+    footer = FOOTER_HTML.read_text(encoding="utf-8").strip()
+    badge = APP_BADGE.replace('src="../../assets/', f'src="{P}../assets/')
+    og = f"{u}img/{r['og']}"
+    return f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<!-- ★finish/tools/build_pages.py の生成物。手で直さない（本文は RACES を直して流し直す） -->
+<title>{esc(r["title"])}</title>
+<meta name="description" content="{esc(r["description"])}">
+<link rel="canonical" href="{u}">
+<link rel="icon" href="{P}lp/icon.png">
+<link rel="apple-touch-icon" href="{P}lp/icon-512.png">
+<meta property="og:title" content="{esc(r["title"])}">
+<meta property="og:description" content="{esc(r["description"])}">
+<meta property="og:url" content="{u}">
+<meta property="og:type" content="article">
+<meta property="og:image" content="{og}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;family=Inter:wght@500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>
+<style>
+{CSS}
+{RACE_CSS}
+</style>
+{lds}
+</head>
+<body>
+<div id="rd">
+
+  <header class="hd"><div class="in">
+    <a href="{P}"><img class="logo" src="{P}lp/logo-reverse.svg" alt="完走ログ" width="172" height="30"></a>
+    <a class="site" href="https://tagc.works/">tagc.works</a>
+  </div></header>
+
+  <main>
+  <div class="in">
+  <nav class="bc" aria-label="パンくずリスト"><a href="{P}../">tagc.works</a><span class="sep" aria-hidden="true">›</span><a href="{P}">完走ログ</a><span class="sep" aria-hidden="true">›</span><a href="{P}#race-report">レースレポ</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">{esc(r["name"])}</span></nav>
+
+  <article>
+  <div class="head">
+    <h1>{r["h1"]}</h1>
+    <p class="date">書いた日：<time datetime="{r["published"]}">{jp_date(r["published"])}</time></p>
+    <p class="summary">{esc(r["summary"])}</p>
+    <table class="facts">
+{facts}
+    </table>
+{hero}
+  </div>
+
+  <div class="body">
+{secs}
+  </div>
+  </article>
+  </div>
+
+  <section class="app"><div class="in">
+    <img class="appicon" src="{P}lp/icon.png" srcset="{P}lp/icon.png 256w, {P}lp/icon-512.png 512w" sizes="72px" alt="完走ログのアイコン" width="72" height="72" loading="lazy">
+    <p class="name">完走ログ</p>
+    <p class="one">{esc(ONE_LINER)}</p>
+    <a class="more" href="{P}">くわしく見る</a>
+    {badge}
+  </div></section>
+
+  <section class="rel"><div class="in">
+    <h2>読みもの</h2>
+    <ul>
+{rel}
+    </ul>
+  </div></section>
+  </main>
+
+  <div class="policy">
+    <a href="{P}privacy.html">プライバシーポリシー</a><a href="{P}terms.html">利用規約</a>
+  </div>
+
+</div>
+
+{footer}
+</body>
+</html>
+"""
+
+
 def reads_block() -> str:
     items = "\n".join(
         f'    <div class="qa">\n      <h3><a href="./{a["slug"]}/">{esc(a["name"])}</a></h3>\n      <p>{esc(first_sentence(a["summary"]))}</p>\n    </div>'
         for a in ARTICLES)
+    races = "\n".join(
+        f'    <div class="qa">\n      <h3><a href="./{r["slug"]}/">{esc(r["name"])}</a></h3>\n      <p>{esc(first_sentence(r["summary"]))}</p>\n    </div>'
+        for r in RACES)
+    race_sec = f"""
+  <section class="faq reads" id="race-report"><div class="in">
+    <h2>レースレポ</h2>
+{races}
+  </div></section>""" if RACES else ""
     return f"""{READS_START}
   <section class="faq reads"><div class="in">
     <h2>読みもの</h2>
 {items}
-  </div></section>
+  </div></section>{race_sec}
   {READS_END}"""
 
 
@@ -693,16 +943,19 @@ def update_lp(text: str) -> str:
 
 def update_sitemap(text: str) -> str:
     lines = text.split("\n")
-    slugs = {a["slug"] for a in ARTICLES}
-    sub = re.compile(r"<loc>https://tagc\.works/finish/([a-z0-9-]+)/</loc>")
+    slugs = {a["slug"] for a in ARTICLES} | {r["slug"] for r in RACES}
+    sub = re.compile(r"<loc>https://tagc\.works/finish/((?:race/)?[a-z0-9-]+)/</loc>")
+    lp_mod = max([MODIFIED] + [r["modified"] for r in RACES])   # /finish/ はレースレポの一覧も載るので
     kept = [l for l in lines if not (sub.search(l) and sub.search(l).group(1) in slugs)]
     top = "<loc>https://tagc.works/finish/</loc>"
     for i, l in enumerate(kept):
         if top in l:
-            kept[i] = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{MODIFIED}</lastmod>", l)
+            kept[i] = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{lp_mod}</lastmod>", l)
     anchor = next(i for i, l in enumerate(kept) if "<loc>https://tagc.works/finish/terms.html</loc>" in l)
     add = [f"<url><loc>{url_of(a)}</loc><lastmod>{MODIFIED}</lastmod><changefreq>monthly</changefreq></url>"
            for a in ARTICLES]
+    add += [f"<url><loc>{race_url(r)}</loc><lastmod>{r['modified']}</lastmod><changefreq>monthly</changefreq></url>"
+            for r in RACES]
     return "\n".join(kept[:anchor + 1] + add + kept[anchor + 1:])
 
 
@@ -731,6 +984,20 @@ def main() -> None:
         for x in jsonld(a):
             json.loads(json.dumps(x))
         save(FIN / a["slug"] / "index.html", t)
+
+    for r in RACES:
+        t = race_page(r)
+        check_words(r["slug"], t)
+        hits = [w for w in RACE_BANNED if w in t]
+        if hits:
+            raise SystemExit(f"{r['slug']} に記録の数字・語があります: {hits}")
+        for x in race_jsonld(r):
+            json.loads(json.dumps(x))
+        for _, b in r["sections"]:
+            for kind, *rest in b:
+                if kind == "img" and not (FIN / r["slug"] / "img" / rest[0]).exists():
+                    raise SystemExit(f"{r['slug']}: 写真がありません img/{rest[0]}")
+        save(FIN / r["slug"] / "index.html", t)
 
     lp = FIN / "index.html"
     lp_text = update_lp(lp.read_text(encoding="utf-8"))
