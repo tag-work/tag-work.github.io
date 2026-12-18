@@ -358,9 +358,12 @@ APP_BADGE = """<!-- ★App Store に出たら、コメントを外す（/finish/
 #   - ★タイム・順位・ゼッケン・名前は、本文・表・alt・JSON-LD・画像のどこにも出さない（田口さんの指示）
 #   - 完走ログの画面写真・記録証の写真は載せない
 #   - 写真は img/ に長辺 1200px の WebP（メタデータなし）。og は 1200x630 の JPEG
-#   - 本文のブロックは ARTICLES と同じ ("p", 文) / ("ul", [...]) に、("img", ファイル名, alt, 幅, 高さ) を足したもの
+#   - 本文のブロックは ARTICLES と同じ ("p", 文) / ("ul", [...]) に、("img", ファイル名, alt, 幅, 高さ) と
+#     ("race_see", ほかのレースレポの slug) を足したもの。幅 480px 以下の写真は元の大きさより広げない
+#   - "related" は最後の「ほかの記事」。読みものの slug でも、レースレポの slug（race/…）でもよい
 #   - 実在の大会名・アルトラ（シューズ）の名前は、レースレポでは出してよい（2026-12-18 田口さん決定）
-RACE_BANNED = ["3:48", "77位", "126人", "ゼッケン"]   # 記録が出ていないかの見張り（ページ全体）
+RACE_BANNED = ["3:48", "77位", "126人", "ゼッケン",                       # 熊野古道
+               "6:30", "6時間", "194", "731", "54位", "169", "12:40", "3562"]  # 日光（記録が出ていないかの見張り。ページ全体）
 
 RACES = [
     {
@@ -431,7 +434,85 @@ RACES = [
                 ("p", "大会の完走証は、完走ログに写真を撮って残しました。大会名・種目・タイム・順位を読み取ってくれるので、雨で短縮になったこの大会も、あとから見返せます。"),
             ]),
         ],
-        "related": ["kansosho-seiri", "kirokusho-web"],
+        "related": ["kansosho-seiri", "kirokusho-web", "race/nikko-2025"],
+    },
+    {
+        "slug": "race/nikko-2025",
+        "name": "日光国立公園マウンテンランニング大会2025",
+        "title": "日光国立公園マウンテンランニング大会2025 参加レポ｜ミドル35km・天空回廊の階段｜完走ログ",
+        "description": "2025年11月9日の日光国立公園マウンテンランニング大会（ミドル35km）に、7年ぶりのトレイルレースとして出たレポ。東照宮の表参道スタート、霧降高原・天空回廊の1445段、紅葉の景色。前泊のトレイルイン日光いまいち、洋食かたりな、帰りのやしおの湯と羽生PA。",
+        "h1": "日光国立公園マウンテンランニング大会2025<br>7年ぶりのトレイルレースで走った35km",
+        "published": "2026-12-18",
+        "modified": "2026-12-18",
+        "summary": "2025年11月9日の第10回 日光国立公園マウンテンランニング大会に、ミドル35kmで出ました。トレイルレースは7年ぶりくらい。世界遺産「日光の社寺」の表参道をスタートし、霧降高原の天空回廊を登って戻ってくるコースです。天空回廊の階段で足が売り切れましたが、紅葉の景色は最高でした。",
+        "facts": [
+            ("大会", "第10回 日光国立公園マウンテンランニング大会"),
+            ("日付", "2025年11月9日（日）"),
+            ("種目", "ミドル 35km"),
+            ("スタート・ゴール", "日光東照宮の表参道"),
+            ("主な見どころ", "世界遺産「日光の社寺」、霧降高原・キスゲ平の天空回廊（1445段）"),
+            ("天気", "くもり"),
+            ("東京から", "車で3時間ほど"),
+        ],
+        "hero": ("start-arch.webp", "紅葉の中、表参道に立つスタートゲートとランナーたち", 768, 1024),
+        "og": "og.jpg",
+        "sections": [
+            ("なぜこの大会に出た？", [
+                ("p", "世界遺産「日光の社寺」がコースに入っていて、日光の自然を感じたかったからです。"),
+                ("p", "トレイルレースは7年ぶりくらい。久々なので、がんばれば走りきれそうな距離として、ミドルの35kmを選びました（ほかにウルトラ75km、ショート15kmなどがあります）。"),
+            ]),
+            ("前の日：トレイラーハウスに泊まった", [
+                ("p", "前泊は「トレイルイン日光いまいち」。トレイラーハウスに泊まるのは初めてでした。見た目はコンテナのようですが、中は意外と快適です。"),
+                ("img", "trailer-house.webp", "夜の駐車場の奥に並ぶトレイルイン日光いまいちのトレイラーハウス", 1024, 768),
+                ("img", "trailer-room.webp", "木の壁のトレイラーハウスの室内。大きなベッドとソファ", 1024, 768),
+                ("p", "夕ごはんは近くの洋食屋「かたりな」へ。ハンバーグがおいしかったです。"),
+                ("img", "katarina-sign.webp", "夜に照らされた洋食屋かたりなの看板", 768, 1024),
+                ("img", "hamburg.webp", "かたりなのハンバーグとライス", 1024, 768),
+            ]),
+            ("スタート前の様子は？", [
+                ("p", "朝早く、まだ薄暗いうちに会場の表参道へ。杉並木の参道にテントが並び、参加者がとても多くて驚きました。"),
+                ("img", "venue-dawn.webp", "夜明け前、杉並木の参道に並ぶ出店のテントと会場へ向かうランナー", 768, 1024),
+            ]),
+            ("レースはどうだった？", [
+                ("p", "久々のレースなので、無理しないペースで走りました。体調もよく、くもり空の下、紅葉の中を気持ちよく走れていました。"),
+                ("img", "river-valley.webp", "紅葉した山の斜面と、谷を流れる川", 768, 950),
+                ("img", "bridge-stairs.webp", "紅葉の山へ向かって続く階段を登るランナーたち（後ろ姿）", 768, 1024),
+            ]),
+            ("天空回廊の階段はきつい？", [
+                ("p", "きついです。霧降高原・キスゲ平の天空回廊は、レストハウスから展望台まで全部で1445段。ここで足がやられました。もう手を使わないと登れない！ 手すりを駆使して、なんとか登りきりました。"),
+                ("img", "resthouse-stairs.webp", "霧降高原のレストハウスの先に続く、天空回廊の階段", 768, 1024),
+                ("img", "boardwalk-stairs.webp", "草原の丘へまっすぐ延びる天空回廊の階段", 768, 1024),
+                ("p", "登りきった先の景色は最高でした。"),
+                ("img", "bamboo-runner.webp", "笹原の中のトレイルを走るランナーの後ろ姿", 768, 1024),
+                ("img", "ridge-trail.webp", "笹におおわれた尾根へ続く土のトレイル", 768, 1024),
+            ]),
+            ("ゴールのあとは？", [
+                ("p", "ゴールしたとき、Apple Watch のエネルギーは「1」。出しきりました。"),
+                ("img", "applewatch-energy.webp", "エネルギーが1まで減った Apple Watch の画面", 440, 124),
+                ("p", "帰りは日光の温泉「やしおの湯」で汗を流してから、車で帰りました。"),
+                ("p", "東北道では、お腹がすきすぎて、都賀西方PAでラーメン、羽生PAでうどんと、両方食べてしまいました（笑）。羽生PAは江戸の町並みを再現した「鬼平江戸処」で、夜の景色もいい雰囲気です。"),
+                ("img", "tsuganishikata-ramen.webp", "都賀西方PAで食べたラーメン", 768, 1024),
+                ("img", "hanyu-onihei.webp", "夜の羽生PA（鬼平江戸処）に建つ、江戸の町並み風の建物", 1024, 768),
+                ("img", "hanyu-udon.webp", "羽生PAで食べたつけ汁うどん", 480, 360),
+            ]),
+            ("次に走る人へ（次の自分へ）", [
+                ("ul", [
+                    "東京から車で3時間ほど。前泊すると朝が楽",
+                    "天空回廊の1445段は思った以上に足にくる。手すりも使って、ここで足を使いきらない",
+                    "久々のレースなら、無理しないペースで景色を楽しむのがおすすめ",
+                    "ゴールのあとは、やしおの湯で汗を流して帰るのがよかった",
+                    "また行きたい大会です",
+                ]),
+            ]),
+            ("この大会のあとで", [
+                ("p", "このレースをきっかけに、またトレイルの大会に出る回数を増やしたいと思いました。翌年12月には熊野古道のレースにも出ています。"),
+                ("race_see", "race/kumano-2026"),
+            ]),
+            ("完走証はどう残した？", [
+                ("p", "紙の完走証を、完走ログで写真に撮って残しました。大会名・種目・タイム・順位を読み取ってくれるので、紙をなくしても記録はあとから見返せます。"),
+            ]),
+        ],
+        "related": ["kansosho-seiri"],
     },
 ]
 
@@ -658,6 +739,9 @@ def blocks_html(blocks) -> str:
             out.append(img_html(fn, alt, w, h, lazy=True))
         elif kind == "note":
             out.append(f'    <p class="note">{esc(v)}</p>')
+        elif kind == "race_see":
+            o = next(x for x in RACES if x["slug"] == v)
+            out.append(f'    <p class="see">関連：<a href="../{v.split("/", 1)[1]}/">{esc(o["name"])} 参加レポ</a></p>')
         elif kind == "see":
             o = next(x for x in ARTICLES if x["slug"] == v)
             out.append(f'    <p class="see">関連：<a href="../{v}/">{esc(o["name"])}</a></p>')
@@ -764,7 +848,7 @@ def page(a: dict) -> str:
 
 
 def img_html(fn: str, alt: str, w: int, h: int, lazy: bool) -> str:
-    cls = "ph tall" if h > w else "ph"
+    cls = "ph small" if w <= 480 else ("ph tall" if h > w else "ph")
     load = ' loading="lazy" decoding="async"' if lazy else ' fetchpriority="high"'
     return f'    <figure class="{cls}"><img src="./img/{fn}" alt="{esc(alt)}" width="{w}" height="{h}"{load}></figure>'
 
@@ -778,6 +862,7 @@ RACE_CSS = """
   #rd .ph { margin: 22px 0 0; }
   #rd .ph img { width: 100%; height: auto; border-radius: 14px; background: var(--cream); }
   #rd .ph.tall img { max-width: 480px; margin: 0 auto; }
+  #rd .ph.small img { width: auto; max-width: 100%; margin: 0 auto; }
   #rd .hero-ph { margin-top: 26px; }"""
 
 
@@ -820,7 +905,7 @@ def race_page(r: dict) -> str:
     facts = "\n".join(f"      <tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in r["facts"])
     fn, alt, w, h = r["hero"]
     hero = img_html(fn, alt, w, h, lazy=False).replace('class="ph', 'class="ph hero-ph', 1)
-    by_slug = {a["slug"]: a for a in ARTICLES}
+    by_slug = {a["slug"]: a for a in ARTICLES + RACES}
     rel = "\n".join(
         f'      <li><a href="{P}{s}/"><b>{esc(by_slug[s]["name"])}</b><span>{esc(first_sentence(by_slug[s]["summary"]))}</span></a></li>'
         for s in r["related"])
@@ -896,7 +981,7 @@ def race_page(r: dict) -> str:
   </div></section>
 
   <section class="rel"><div class="in">
-    <h2>読みもの</h2>
+    <h2>ほかの記事</h2>
     <ul>
 {rel}
     </ul>
