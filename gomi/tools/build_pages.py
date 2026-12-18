@@ -50,10 +50,13 @@ WORKSPACE = SITE.parent                                 # .../tagc.works
 DATA = WORKSPACE / "Gomi" / "Data"
 KEN_ALL = WORKSPACE / "Gomi" / "Tools" / "postal" / "utf_ken_all.csv"
 FOOTER_HTML = SITE / "tools" / "footer.html"
+sys.path.insert(0, str(SITE / "tools"))
+import store_links  # noqa: E402  tools/store_links.py（PT・ct・Smart App Banner）
 
 BASE = "https://tagc.works/gomi"
 APP_NAME = "超シンプルゴミの日"
-APPSTORE = "https://apps.apple.com/app/id6844425080"
+# 区・町ページの App Store へのリンク（ct=gomi-area）。PT を入れたら流し直すだけでそろう
+APPSTORE = store_links.appstore("gomi", "gomi-area")
 # ★GA の測定 ID（トップと同じ。2026-12-15 田口さん）。入れるのは区・町のページだけ（head() から）。
 #   gomi/index.html（紹介のページ・ブラウザ版）には入れない（# の中身を送らないため）。空ならタグを入れない
 GA_ID = "G-YF2F6KJ848"
@@ -555,6 +558,8 @@ a{color:var(--accent)}
 .bc a{color:var(--sub)}
 h1{margin:8px 0 6px;font-size:26px;line-height:1.4}
 .lead{margin:0 0 6px;font-size:15px;color:var(--sub)}
+.applink{margin:0 0 6px}
+.applink a{display:inline-flex;align-items:center;min-height:44px}
 h2{margin:0 0 12px;font-size:19px;line-height:1.5}
 h3{margin:16px 0 6px;font-size:16px}
 .box{margin:18px 0;padding:20px;background:var(--card);border-radius:16px}
@@ -632,6 +637,7 @@ def head(title: str, desc: str, url: str, up: str, crumbs: list[tuple[str, str]]
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
+{store_links.banner("gomi", "gomi-banner")}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
@@ -653,14 +659,21 @@ def breadcrumb_nav(items: list[tuple[str, str | None]]) -> str:
     return f'<nav class="bc" aria-label="現在地">{" › ".join(parts)}</nav>'
 
 
-def app_box(up: str, share: bool) -> str:
-    share_html = ('<p class="share" id="share" hidden><a id="shareLink" href="#">この丁目のゴミの日を家族に送る ›</a></p>'
-                  if share else "")
+def app_box(up: str, place: str) -> str:
+    """アプリの案内の箱。place は町名（町ページ）か区名（区ページ）"""
     return f"""<section class="box app">
-<p>前の日の夜8時に、明日のゴミをお知らせします</p>
-<p class="cta"><a class="badge" href="{APPSTORE}"><img src="{up}../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
-{share_html}
+<p>{esc(place)}のゴミの日を、前の日の夜8時にお知らせします</p>
+<p class="small">郵便番号から地区を選ぶだけ。アカウント不要</p>
+<p class="cta"><a class="badge" href="{store_links.attr(APPSTORE)}"><img src="{up}../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
 </section>"""
+
+
+def app_link(ward: "Ward", place: str, today: dt.date) -> str:
+    """h1 の下の1行（本文と同じ大きさのリンク文字）。表の期限が切れた区では出さない"""
+    if ward.expired(today):
+        return ""
+    return (f'<p class="applink"><a href="{store_links.attr(APPSTORE)}">'
+            f'{esc(place)}のゴミの日を、前の日の夜8時にお知らせ（iPhoneアプリ）›</a></p>')
 
 
 def source_box(ward: Ward) -> str:
@@ -746,17 +759,18 @@ def page_ward(ward: Ward, wards: list[Ward], today: dt.date) -> str:
 {expired_notice(ward, today)}
 <h1>{esc(ward.name)}のゴミの日</h1>
 <p class="lead">町名を選ぶと、丁目ごとのゴミの日と、年末年始の収集日がわかります。</p>
+{app_link(ward, ward.name, today)}
 {ye}
 <section class="box">
 <h2>町名から探す</h2>
 {towns_html}
 </section>
+{app_box(up, ward.name)}
 {source_box(ward)}
 <section class="box">
 <h2>出す時刻</h2>
 {deadline_html}
 </section>
-{app_box(up, False)}
 <p class="small">{esc(NOTE_LINE)}</p>
 <section class="box">
 <h2>ほかの区</h2>
@@ -883,6 +897,7 @@ def town_next(town: Town) -> str:
 <h2>次のゴミの日</h2>
 {picker}
 <div class="hero" id="nextOut" aria-live="polite"></div>
+<p class="share" id="share" hidden><a id="shareLink" href="#">この丁目のゴミの日を家族に送る ›</a></p>
 </section>"""
 
 
@@ -905,12 +920,13 @@ def page_town(town: Town, today: dt.date) -> str:
 {breadcrumb_nav([("tagc.works", "../../../"), (APP_NAME, "../../"), (ward.name, "../"), (town.name, None)])}
 {expired_notice(ward, today)}
 <h1>{esc(ward.name)} {esc(town.name)}のゴミの日</h1>
+{app_link(ward, town.name, today)}
 {ye if top else ""}
 {town_table(town)}
+{app_box(up, town.name)}
 {town_deadline(town)}
 {"" if top else ye}
 {town_next(town)}
-{app_box(up, True)}
 {source_box(ward)}
 <p class="small">{esc(NOTE_LINE)}</p>
 <section class="box">

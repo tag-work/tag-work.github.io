@@ -33,8 +33,33 @@ APPDATA = os.path.normpath(os.path.join(SITE, "..", "hannya-app", "src", "data")
 
 BASE  = "https://tagc.works/hannya"
 GA_ID = "G-SE4GTXSLEW"
+# JSON-LD（installUrl）に使う素の URL。ページのリンクは store_links.py の印つき（ct=hannya-yomimono）
 APPSTORE = "https://apps.apple.com/app/id6775722614"
 PLAY     = "https://play.google.com/store/apps/details?id=work.tagc.hannya"
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(SITE, "tools"))
+import store_links  # noqa: E402  tools/store_links.py（PT・ct・Smart App Banner）
+CT = "hannya-yomimono"
+
+# 読みものの案内の箱（#app）と、要約の下の1行リンク。文言はここだけで持つ
+#   キー：(1行リンク, 箱の見出し, 箱の文)
+_KOE = ("お手本の声に合わせて、となえる",
+        "縦書きとふりがなで、いまの一句が中央に光ります。速さも文字の大きさも変えられます。")
+_IMI = ("意味がわかると、となえやすい",
+        "全文を9つの場面に分けて、現代語の意味とふりがなをつけました。お手本の声もあります。")
+CTA_TEXT = {
+    "zenbun":    ("お手本の声に合わせて読む（アプリ）›", *_KOE),
+    "insatsu":   ("お手本の声に合わせて読む（アプリ）›", *_KOE),
+    "tonaekata": ("お手本の声で、読む速さをつかむ（アプリ）›", *_KOE),
+    "oboekata":  ("暗唱モードで少しずつ覚える（アプリ）›", "暗唱モードで、少しずつ覚える",
+                  "全文を9つの場面に分けて、お手本の声とふりがなで練習できます。続けた日はカレンダーに残ります。"),
+    "imi":       ("意味を学びながら、となえる（アプリ）›", *_IMI),   # imi/・yougo/・用語ページ・towa/
+    "butsuzo":   ("となえて、仏さまを集める（アプリ）›", "となえた日数で、仏さまが集まる",
+                  "お手本の声に合わせて般若心経をとなえるアプリです。続けた日数に応じて、仏さまが少しずつ集まります。"),
+    "shakyo":    ("書く前に、お手本の声で読んでみる（アプリ）›", "書いたあとは、声に出して",
+                  "お手本の声と、ふりがな付きの縦書きで、般若心経をとなえられます。"),
+}
 
 # 読みものページに AdSense を出すかどうか。お経の本文の横に広告を並べたくないので既定はオフ。
 ADS = False
@@ -343,6 +368,9 @@ dl.gl dd{font-size:15px}
 .cta h2{border:0;color:#fff8ec;display:block;margin:14px 0 6px;font-size:19px;padding:0}
 .cta p{font-size:13.5px;color:#d9c9a8;margin:0 0 16px}
 .badges{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.tolink{margin:10px 0 0}
+.tolink a{display:inline-flex;align-items:center;min-height:44px}
+.cta{scroll-margin-top:16px}
 .badge{display:inline-block;line-height:0}
 .badge img{height:44px;width:auto;display:block;object-fit:contain}
 .rel{display:grid;gap:10px;margin:20px 0 0}
@@ -390,6 +418,7 @@ def head(title, desc, path, ld_tags="", up="../", extra_css=""):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
+{store_links.banner("hannya", "hannya-banner")}
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
@@ -509,16 +538,25 @@ def howto_ld(name, desc, steps):
                         for i, (n, t) in enumerate(steps)]})
 
 
-def cta(up="../"):
-    return f"""<div class="cta">
+def cta(kind, up="../"):
+    """ページの最後の案内の箱。要約の下の1行リンク（tolink）が #app でここへ飛ぶ"""
+    _, h, p = CTA_TEXT[kind]
+    a = store_links.attr(store_links.appstore("hannya", CT))
+    g = store_links.attr(store_links.play(CT))
+    return f"""<div class="cta" id="app">
   <img src="{up}icon.png" alt="毎日般若心経">
-  <h2>お手本の声に合わせて、となえる</h2>
-  <p>ふりがな付きの縦書きと、読み上げ。続けた日はカレンダーに残ります。ずっと無料です。</p>
+  <h2>{esc(h)}</h2>
+  <p>{esc(p)}</p>
   <div class="badges">
-    <a class="badge" href="{APPSTORE}"><img src="{up}../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード"></a>
-    <a class="badge" href="{PLAY}"><img src="{up}../assets/badges/google-play-badge-ja.png" alt="Google Play で手に入れよう"></a>
+    <a class="badge" href="{a}"><img src="{up}../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード"></a>
+    <a class="badge" href="{g}"><img src="{up}../assets/badges/google-play-badge-ja.png" alt="Google Play で手に入れよう"></a>
   </div>
 </div>"""
+
+
+def tolink(kind):
+    """要約のすぐ下の1行。iPhone と Android の両方があるので、ストアではなくページの #app へ飛ぶ"""
+    return f'<p class="tolink noprint"><a href="#app">{esc(CTA_TEXT[kind][0])}</a></p>'
 
 
 HUBS = [
@@ -591,6 +629,7 @@ def page_zenbun(sutra):
 <header class="hd"><div class="wrap">
   <h1>般若心経の全文<br>ふりがな・現代語訳つき</h1>
   {sum_html(SUMMARY["zenbun/"])}
+  {tolink('zenbun')}
   <p class="lede">般若心経は、正式には「摩訶般若波羅蜜多心経（まかはんにゃはらみったしんぎょう）」といいます。
   本文はおよそ262文字。ここでは全文を9つの場面に分け、漢字一字ずつのふりがなと現代語訳を並べました。
   はじめての方は、上から順に読み下していくのがおすすめです。</p>
@@ -615,7 +654,7 @@ def page_zenbun(sutra):
 
 {about()}
 
-{cta()}
+{cta('zenbun')}
 {related('zenbun/')}
 </div></main>
 {foot()}"""
@@ -662,6 +701,7 @@ def page_imi(sutra):
 <header class="hd"><div class="wrap">
   <h1>般若心経の意味<br>9つの場面でやさしく読み解く</h1>
   {sum_html(SUMMARY["imi/"])}
+  {tolink('imi')}
   <p class="lede">般若心経は、観音さま（観自在菩薩）が釈迦の弟子・舎利子に語りかける形で進みます。
   262文字のなかに、大乗仏教の核心である「空（くう）」の考え方がまとめられています。
   ここでは全文を9つの場面に区切り、それぞれが何を言っているのかを順に見ていきます。
@@ -682,7 +722,7 @@ def page_imi(sutra):
 
 {about()}
 
-{cta()}
+{cta('imi')}
 {related('imi/')}
 </div></main>
 {foot()}"""
@@ -739,6 +779,7 @@ def page_tonaekata():
 <header class="hd"><div class="wrap">
   <h1>般若心経の唱え方<br>姿勢・速さ・息継ぎの基本</h1>
   {sum_html(SUMMARY["tonaekata/"])}
+  {tolink('tonaekata')}
   <p class="lede">般若心経を唱えるのに、資格も許可も要りません。守らなければならない決まりごとも、
   実はそれほど多くありません。ここでは、はじめての方がつまずきやすいところ——
   どんな姿勢で、どれくらいの速さで、どこで息を継ぐのか——を順に説明します。</p>
@@ -776,7 +817,7 @@ def page_tonaekata():
 
 {about()}
 
-{cta()}
+{cta('tonaekata')}
 {related('tonaekata/')}
 </div></main>
 {foot()}"""
@@ -839,6 +880,7 @@ def page_oboekata(sutra):
 <header class="hd"><div class="wrap">
   <h1>般若心経の覚え方<br>262文字を9つに割って暗記する</h1>
   {sum_html(SUMMARY["oboekata/"])}
+  {tolink('oboekata')}
   <p class="lede">般若心経を覚えたい、という方はとても多いのですが、
   頭から一文字ずつ丸暗記しようとすると、たいてい「無」が続くあたりで挫折します。
   意味の切れ目で9つに割り、1つずつ積み上げていくほうがずっと楽です。その手順をまとめました。</p>
@@ -875,7 +917,7 @@ def page_oboekata(sutra):
 
 {about()}
 
-{cta()}
+{cta('oboekata')}
 {related('oboekata/')}
 </div></main>
 {foot()}"""
@@ -934,6 +976,7 @@ def page_shakyo(sutra):
 <header class="hd"><div class="wrap">
   <h1>般若心経の写経<br>道具と手順、書き終えたあと</h1>
   {sum_html(SUMMARY["shakyo/"])}
+  {tolink('shakyo')}
   <p class="lede">写経は、お経を一字ずつ書き写すことです。仏教徒でなくても、作法を知らなくても始められます。
   必要なものは紙と書くものだけ。ここでは道具の選び方から、書く手順、書き上げたあとの扱いまでを順にまとめました。</p>
 </div></header>
@@ -967,7 +1010,7 @@ def page_shakyo(sutra):
 
 <div class="noprint">{about()}
 
-{cta()}
+{cta('shakyo')}
 {related('shakyo/')}</div>
 </div></main>
 {foot()}"""
@@ -1005,6 +1048,7 @@ def page_towa():
 <header class="hd"><div class="wrap">
   <h1>般若心経とは<br>成立・歴史・宗派</h1>
   {sum_html(SUMMARY["towa/"])}
+  {tolink('imi')}
   <p class="lede">日本でいちばん広く読まれているお経が、般若心経です。
   法要で耳にしたことがある、写経で書いたことがある、という方は多いはずですが、
   そもそも何のお経で、いつ生まれたものなのかは意外と知られていません。順に見ていきます。</p>
@@ -1063,7 +1107,7 @@ def page_towa():
 
 {about()}
 
-{cta()}
+{cta('imi')}
 {related('towa/')}
 </div></main>
 {foot()}"""
@@ -1217,6 +1261,7 @@ def page_yougo_term(idx, sutra):
 <header class="hd"><div class="wrap">
   <h1>{esc(n)}（{esc(y)}）の意味</h1>
   {sum_html(summ)}
+  {tolink('imi')}
 </div></header>
 <main><div class="wrap">
 
@@ -1236,7 +1281,7 @@ def page_yougo_term(idx, sutra):
 
 {about()}
 
-{cta(up='../../')}
+{cta('imi', up='../../')}
 {related(None, up='../../')}
 </div></main>
 {foot(up='../../')}"""
@@ -1282,6 +1327,7 @@ def page_insatsu(sutra):
 <header class="hd"><div class="wrap">
   <h1>般若心経の全文<br>ふりがな付き・印刷用</h1>
   {sum_html(SUMMARY["insatsu/"])}
+  {tolink('insatsu')}
   <button class="printbtn" type="button" onclick="window.print()">印刷する</button>
 </div></header>
 <main><div class="wrap">
@@ -1294,7 +1340,7 @@ def page_insatsu(sutra):
 
 {about()}
 
-{cta()}
+{cta('insatsu')}
 {related('insatsu/')}
 </div>
 </div></main>
@@ -1320,6 +1366,7 @@ def page_yougo():
 <header class="hd"><div class="wrap">
   <h1>般若心経の用語集</h1>
   {sum_html(SUMMARY["yougo/"])}
+  {tolink('imi')}
   <p class="lede">般若心経は短いお経ですが、耳慣れない言葉が続けて出てきます。
   ここでは、読んでいてつまずきやすい語をまとめました。
   本文の流れのなかで意味を追いたい方は<a href="../imi/">意味のページ</a>へどうぞ。</p>
@@ -1335,7 +1382,7 @@ def page_yougo():
 
 {about()}
 
-{cta()}
+{cta('imi')}
 {related('yougo/')}
 </div></main>
 {foot()}"""
@@ -1385,6 +1432,7 @@ def page_butsuzo_index(deities):
 <header class="hd"><div class="wrap">
   <h1>仏さま図鑑<br>如来・菩薩・明王・天のちがい</h1>
   {sum_html(SUMMARY["butsuzo/"])}
+  {tolink('butsuzo')}
   <p class="lede">お寺で仏像を前にしても、どれが誰なのか分からない。
   そう感じたことのある方に向けて、仏さまの4つの区分と、代表的な30体をまとめました。
   区分が分かると、持ち物や姿から名前を推測できるようになります。</p>
@@ -1414,7 +1462,7 @@ def page_butsuzo_index(deities):
 
 {about()}
 
-{cta()}
+{cta('butsuzo')}
 {related('butsuzo/')}
 </div></main>
 {foot()}"""
@@ -1452,6 +1500,7 @@ def page_butsuzo_detail(d, deities):
   <span class="chip">{esc(d['cat'])}</span>
   <h1>{esc(d['name'])}<small>{esc(d['yomi'])}</small></h1>
   <p class="lede">{esc(d['desc'])}</p>
+  {tolink('butsuzo')}
 </div></header>
 <main><div class="wrap">
 
@@ -1473,7 +1522,7 @@ def page_butsuzo_detail(d, deities):
 
 {about(honbun=False)}
 
-{cta(up='../../')}
+{cta('butsuzo', up='../../')}
 {related('butsuzo/', up='../../')}
 </div></main>
 {foot(up='../../')}"""

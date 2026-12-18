@@ -60,7 +60,8 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
   町の URL（ローマ字）は公開後は変えない。テストは `python3 gomi/tools/test_build_pages.py`。
   ```bash
   python3 gomi/tools/build_pages.py
-  python3 tools/build_series.py     # ★この順番で（2026-12-15）
+  python3 tools/build_store_links.py
+  python3 tools/build_series.py     # ★この順番で（2026-12-15。2026-12-18 に build_store_links を足した）
   python3 tools/build_footer.py
   ```
   共通フッターは build_pages.py が `tools/footer.html` から直接入れる（build_footer.py の対象には入れていない）。**footer.html を直したら gomi の build_pages.py も流す**。
@@ -81,6 +82,7 @@ https://tagc.works/ のトップページ。GitHub Pages のユーザーサイ�
 
 ```bash
 python3 hannya/tools/build_pages.py
+python3 tools/build_store_links.py
 python3 tools/build_series.py     # ★この順番で（2026-12-14）。build_pages.py で空に戻った帯を入れ直す
 python3 tools/build_footer.py
 ./deploy.sh top "..."
@@ -160,6 +162,49 @@ python3 tools/build_footer.py
 - `desc` は1〜2行。**何のために作ったか、誰の何が楽になるか**を書く
 - 追加したら `sitemap.xml` にもURLを足す
 - **超シンプルシリーズのアプリなら、`tools/series.json` にも1件足し**（公開したら `released: true`）、`simple/index.html` の `.app` も1つ増やして、`build_series.py` を流す
+
+## ストアのリンクと Smart App Banner（2026-12-18）
+
+検索で来た人をアプリの DL につなぎ、**どの種類のページから入ったか**を App Store Connect で数えるための印。
+**URL の形・アプリの ID・PT は `tools/store_links.py` の1か所だけ**。ページに URL を手で書かない。
+
+- **流す順番**（全部まとめて流すとき。どれか1つを直したときも、この順で後ろを全部流す）
+  ```bash
+  python3 hannya/tools/build_pages.py     # ★--check が無い。流すと読みものの帯が空に戻る
+  python3 gomi/tools/build_pages.py
+  python3 tools/build_store_links.py      # 手書きのページ（hannya・gomi・kaimono・mochimono の index.html と simple/index.html）
+  python3 tools/build_series.py
+  python3 tools/build_footer.py
+  ```
+  `build_store_links.py`・`build_series.py`・`build_footer.py`・gomi の `build_pages.py` は `--check` で差分の有無だけ見られる
+- **PT の入れ方**：App Store Connect の「アプリ分析」→「キャンペーン」で見えるプロバイダートークン（数字）を、
+  `tools/store_links.py` の `PT = ""` に入れて、上の順に流す。空のあいだは印の無い素の URL（`https://apps.apple.com/app/id…`）が出る
+- Google Play（毎日般若心経だけ）には PT が無いので、`referrer`（`utm_source=tagc.works&utm_medium=web&utm_campaign=<ct>`）をいつも付ける
+- **ct は細かく分けない**（初回 DL が5件たまらないと App Store Connect に出ない）
+
+| ct | 使う場所 |
+|---|---|
+| `hannya-lp` | `hannya/index.html` のバッジ2か所（App Store・Google Play） |
+| `hannya-yomimono` | `hannya/` の読みもの全部（`cta()` の箱） |
+| `gomi-lp` | `gomi/index.html` の紹介のバッジ2か所 |
+| `gomi-area` | gomi の区・町ページ全部（h1 下の1行と案内の箱） |
+| `gomi-web` | `gomi/index.html` のブラウザ版の「App Store」リンク |
+| `kaimono-lp` | `kaimono/index.html` のバッジ2か所 |
+| `kaimono-web` | `kaimono/index.html` の `APP_STORE_URL`（受け取った人の画面） |
+| `mochimono-lp` | `mochimono/index.html` のバッジ2か所 |
+| `simple` | `simple/index.html` のバッジ3つ |
+| `hannya-banner`・`gomi-banner`・`kaimono-banner`・`mochimono-banner` | Smart App Banner（`<meta name="apple-itunes-app">`） |
+
+- **Smart App Banner** があるのは `hannya/index.html` と読みもの全部、`gomi/index.html` と区・町ページ全部、`kaimono/index.html`、`mochimono/index.html`。
+  **`app-argument` は入れない**。**選んだ丁目・地区 ID・`#` の中身を、リンクにもバナーにも入れない**
+- **JSON-LD の `installUrl` などは、印の無い素の URL のまま**（`hannya/tools/build_pages.py` の `APPSTORE` ／ `PLAY`）
+- `build_store_links.py` はコメント（`<!-- … -->`）の中を書き換えない。見つかったリンクの数がページごとの `count` と違うと止まる
+  （ページにバッジを足した・減らしたら `PAGES` の `count` も直す）
+- **アプリを公開したら、バナーも足す**：`store_links.py` の `APPS` に ID を足し、手書きのページなら `build_store_links.py` の `PAGES` に1件足す
+  （`<meta name="apple-itunes-app">` が無ければ「★App Store に出たら…」のコメントの行を置きかえ、それも無ければ canonical の次の行に入れる）。
+  **finish/ は App Store に出るまで入れない**（今は `finish/index.html` にコメントで置いてあるだけ）
+- 読みものの案内の箱（`#app`）と要約の下の1行リンクの文言は、`hannya/tools/build_pages.py` の `CTA_TEXT` の1か所。
+  1行リンクはストアではなく `#app` へ飛ぶ（iPhone と Android の両方があるため）。印刷には出さない（`.noprint`）
 
 ## ストアのバッジ
 

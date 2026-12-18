@@ -179,8 +179,67 @@ class TestWords(unittest.TestCase):
         pages += [B.page_town(t, TODAY) for w in wards for t in w.towns[:5]]
         for p in pages:
             body = text_of(p.split("<body>")[1].split("<!-- SERIES:START")[0])
-            for word in ("無料", "値段", "全国", "必ず"):
+            for word in ("無料", "値段", "全国", "必ず", "広告なし"):
                 self.assertNotIn(word, body)
+
+
+class TestAppLink(unittest.TestCase):
+    """アプリへの導線（h1 の下の1行・案内の箱・家族に送る）の位置と文"""
+
+    def setUp(self):
+        self.town_page = B.page_town(town(WARDS["shibuya"], "上原"), TODAY)
+        self.ward_page = B.page_ward(WARDS["shibuya"], list(WARDS.values()), TODAY)
+
+    def order(self, page, *marks):
+        pos = [page.index(m) for m in marks]
+        self.assertEqual(pos, sorted(pos), marks)
+
+    def test_town_line_under_h1(self):
+        line = '<p class="applink"><a href="' + B.store_links.attr(B.APPSTORE) + '">上原のゴミの日を、前の日の夜8時にお知らせ（iPhoneアプリ）›</a></p>'
+        self.assertIn("のゴミの日</h1>\n" + line, self.town_page)
+
+    def test_town_box_after_table(self):
+        p = self.town_page
+        self.order(p, '<table class="rules"', '<section class="box app">', 'id="next"', "出典と期間")
+        # 表の節が閉じたすぐ後ろが箱
+        self.assertIn('</section>\n<section class="box app">', p)
+        box = p.split('<section class="box app">')[1].split("</section>")[0]
+        self.assertIn("<p>上原のゴミの日を、前の日の夜8時にお知らせします</p>", box)
+        self.assertIn('<p class="small">郵便番号から地区を選ぶだけ。アカウント不要</p>', box)
+        self.assertNotIn("家族に送る", box)
+
+    def test_share_inside_next(self):
+        nxt = self.town_page.split('<section class="box" id="next"')[1].split("</section>")[0]
+        self.assertIn('id="nextOut"', nxt)
+        self.order(nxt, 'id="nextOut"', 'id="share"')
+        self.assertIn('<a id="shareLink" href="#">この丁目のゴミの日を家族に送る ›</a>', nxt)
+        self.assertEqual(self.town_page.count('id="share"'), 1)
+        self.assertEqual(self.town_page.count('id="shareLink"'), 1)
+
+    def test_ward_line_and_box(self):
+        p = self.ward_page
+        self.assertIn("収集日がわかります。</p>\n" + '<p class="applink">', p)
+        self.assertIn("渋谷区のゴミの日を、前の日の夜8時にお知らせ（iPhoneアプリ）›", p)
+        self.order(p, "<h2>町名から探す</h2>", '<section class="box app">', "<h2>出典と期間</h2>")
+        self.assertIn("<p>渋谷区のゴミの日を、前の日の夜8時にお知らせします</p>", p)
+
+    def test_no_line_when_expired(self):
+        w = ward_with("shibuya", period="2025-10/2026-11")
+        t = town(w, "上原")
+        for p in (B.page_town(t, TODAY), B.page_ward(w, list(WARDS.values()), TODAY)):
+            self.assertNotIn('class="applink"', p)
+            self.assertIn('<section class="box app">', p)
+
+    def test_one_banner(self):
+        for p in (self.town_page, self.ward_page):
+            self.assertEqual(p.count('name="apple-itunes-app"'), 1)
+            self.assertIn('<meta name="apple-itunes-app" content="app-id=6844425080', p)
+
+    def test_no_area_in_links(self):
+        # 選んだ丁目・地区 ID をリンクにもバナーにも入れない
+        for href in re.findall(r'href="(https://apps\.apple\.com[^"]*)"', self.town_page):
+            self.assertNotIn("131130", href)
+            self.assertNotIn("#", href)
 
 
 if __name__ == "__main__":
