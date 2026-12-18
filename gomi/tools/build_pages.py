@@ -428,6 +428,9 @@ class Town:
     def has_banchi(self) -> bool:
         return any("番" in a.range for a in self.areas)
 
+    def has_chome(self) -> bool:
+        return any("丁目" in a.range for a in self.areas)
+
 
 def load_wards(readings: dict[str, dict[str, str]] | None = None) -> list[Ward]:
     readings = load_readings() if readings is None else readings
@@ -907,7 +910,9 @@ def page_town(town: Town, today: dt.date) -> str:
     unit = "丁目・番地" if town.has_banchi() else "丁目"
     top = season_on_top(today)
     # 年末年始を表の上に出す時期（12/1〜1/10）は、title も年末年始を先に出す
-    title_tail = f"年末年始と{unit}ごとの曜日" if top else f"{kinds}の曜日"
+    # （丁目にも番地にも分かれない町は「丁目ごと」と書かない）
+    by_unit = f"{unit}ごと" if town.has_chome() or town.has_banchi() else "収集"
+    title_tail = f"年末年始と{by_unit}の曜日" if top else f"{kinds}の曜日"
     title = f"{ward.name} {town.name}のゴミの日（収集日）｜{title_tail}"
     desc = f"{ward.name} {town.name}の{kinds}の収集曜日と、年末年始の収集日。{unit}ごとに表で。"
     url = f"{BASE}/{ward.slug}/{town.slug}/"

@@ -165,6 +165,18 @@ class TestTitle(unittest.TestCase):
         for d in self.OFF_SEASON:
             self.check_title(t, d, head + "・".join(t.title_kinds()) + "の曜日")
 
+    def test_no_chome(self):
+        # 丁目にも番地にも分かれない町
+        t = town(WARDS["chuo"], "明石町")
+        self.assertFalse(t.has_chome() or t.has_banchi())
+        for d in self.IN_SEASON:
+            self.check_title(t, d, "中央区 明石町のゴミの日（収集日）｜年末年始と収集の曜日")
+        for d in self.OFF_SEASON:
+            self.check_title(t, d, "中央区 明石町のゴミの日（収集日）｜" + "・".join(t.title_kinds()) + "の曜日")
+        # 丁目は無いが番地で分かれる町は、番地の形のまま
+        t = town(WARDS["chuo"], "日本橋小伝馬町")
+        self.check_title(t, TODAY, "中央区 日本橋小伝馬町のゴミの日（収集日）｜年末年始と丁目・番地ごとの曜日")
+
     def test_unique(self):
         for d in (TODAY, self.OFF_SEASON[1]):
             titles = [re.search(r"<title>(.*?)</title>", B.page_town(t, d)).group(1)
