@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <!-- ★完走ログの紹介ページ（App Store のサポート URL を兼ねる）。2026-12-13 に作り直し。
      手本は Claude outputs/finish-web/lp-v2/lp-mock.html（ストアのスクショ第3版と同じ深緑・言葉・画面）。
-     並び：ヘッダー → ファーストビュー → 完走ログとは → こんな悩み → 特長 01〜07 → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
+     並び：ヘッダー → ファーストビュー → 完走ログとは → こんな悩み → 特長 01〜10 → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
      768px でスマホ（1列・特長は文→画面）と PC（左右交互）を切り替える。
      ★完走ログは「超シンプルシリーズ」ではない ── 「超」マーク・シリーズの帯は入れない。
      ★「無料」「広告なし」「値段」「Android」と他社の名前は書かない -->
@@ -124,7 +124,7 @@
   #lp .answer { margin-top: 26px; font-size: 18px; font-weight: 900; color: var(--green); }
   #lp .down { margin-top: 4px; font-size: 28px; line-height: 1.6; color: var(--green); }
 
-  /* 特長 01〜07（スマホは文→画面。PC は左右交互） */
+  /* 特長 01〜10（スマホは文→画面。PC は左右交互） */
   #lp .feature { background: #fff; padding: 48px 0; }
   #lp .feature.alt { background: var(--cream); }
   #lp .feature .num { font-family: var(--num); font-weight: 800; font-size: 15px; line-height: 1.6; color: #8A6A0E; }
@@ -144,6 +144,13 @@
   #lp .daycard .ck svg { width: 11px; height: 11px; }
   #lp .daycard .g { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 8px; }
   #lp .daycard .g svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+
+  /* 04 のアルバムの表紙（端末の手前に少し傾けて重ねる） */
+  #lp .feature .text + .text { margin-top: 12px; }
+  #lp .bookcover {
+    position: absolute; right: -44px; bottom: 12px; width: 98px; height: auto;
+    border-radius: 3px; box-shadow: 0 12px 30px rgba(0,0,0,.28); transform: rotate(5deg);
+  }
 
   /* 記録は、あなたの手もとに */
   #lp .data { background: var(--green); padding: 48px 0; color: #fff; }
@@ -242,6 +249,8 @@
     #lp .daycard .g { gap: 6px; margin-top: 10px; }
     #lp .daycard .g svg { border-radius: 8px; }
 
+    #lp .bookcover { right: -62px; bottom: 10px; width: 130px; border-radius: 4px; }
+
     #lp .data { padding: 72px 0; }
     #lp .data h2 { font-size: 30px; }
     #lp .data .cards { flex-direction: row; }
@@ -278,6 +287,7 @@
   "@context": "https://schema.org",
   "@type": "MobileApplication",
   "name": "完走ログ",
+  "alternateName": "完走ログ - トレラン・マラソンの完走証と大会記録",
   "operatingSystem": "iOS",
   "applicationCategory": "HealthApplication",
   "inLanguage": "ja",
@@ -288,12 +298,14 @@
     "完走証の写真から、自動で読み取り",
     "ワークアウトも写真も、自動で入る",
     "自己ベストは、金の額縁でお祝い",
+    "レースごとのアルバム（写真と記録から自動で・PDF で保存・印刷）",
+    "インタビューで振り返りを作る",
     "これまでのレースを、振り返れる",
     "走った都道府県が、ひと目でわかる",
     "これから走るレースも、いっしょに",
     "レースの記録を、1枚の画像でシェア",
     "これから走るレースに、目標タイムと意気込み",
-    "次の大会選びとタイムの予想を、AI に相談"
+    "AI への相談文をつくる"
   ],
   "publisher": {
     "@type": "Organization",
@@ -378,6 +390,22 @@
         "@type": "Answer",
         "text": "アプリが自分で送ることはありません。相談の文章をコピーして、どの AI に貼り付けるかはご自身で決められます。名前・ゼッケン・写真・住所・ヘルスケアの値は、相談の文章に入れていません。"
       }
+    },
+    {
+      "@type": "Question",
+      "name": "レースの写真をフォトブックのようにまとめられますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。レースごとに、完走証・タイム・コースの地図・標高のグラフと、その日に iPhone で撮った写真から、本のようなアルバムを自動でつくります。PDF（A4）にして保存・共有したり、家で印刷したりできます。印刷を注文するサービスではありません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "振り返りを書くのが苦手です。",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "「インタビューで振り返りを作る」を押して、6つの質問に答えるか候補を選ぶと、答えをつないで振り返りの文にします。iPhone の中だけで作り、AI は使わず、外にも送りません。"
+      }
     }
   ]
 }
@@ -414,7 +442,7 @@
   <section class="hero"><div class="in">
     <div class="copy">
       <img class="appicon" src="./lp/icon.png" srcset="./lp/icon.png 256w, ./lp/icon-512.png 512w" sizes="88px" alt="完走ログのアイコン" width="88" height="88" loading="eager">
-      <p class="appname">完走ログ ― マラソン・トレランの完走証と大会記録</p>
+      <p class="appname">完走ログ ― トレラン・マラソンの完走証と大会記録</p>
       <h1>紙の完走証を、<br>アプリで記録しよう</h1>
       <p class="lead">完走証の写真を撮るだけで、大会名・タイム・順位を読み取ります。<br class="pc">箱にたまった完走証が、アプリの中ですっきり並びます。</p>
       <!-- ★App Store に出たら、ここと下の「もう一度」のバッジのコメントを外す（2か所）
@@ -449,7 +477,7 @@
     <p class="down" aria-hidden="true">▼</p>
   </div></section>
 
-  <!-- 特長 01〜07 の h3 を「こんな悩み」の下にぶら下げないための、見えない h2 -->
+  <!-- 特長 01〜10 の h3 を「こんな悩み」の下にぶら下げないための、見えない h2 -->
   <h2 class="vh">完走ログでできること</h2>
 
   <section class="feature"><div class="in">
@@ -504,6 +532,23 @@
   <section class="feature alt"><div class="in">
     <div class="words">
       <p class="num">04</p>
+      <h3>完走の日を、<br>1冊のアルバムに</h3>
+      <p class="text">完走証、タイム・距離・獲得標高、コースの地図と標高のグラフ、バッジ、ふりかえり。そしてその日に iPhone で撮った写真から、レースごとに本のようなアルバムを自動でつくります。ページをめくって見返したり、写真を差し替えたり。PDF（A4）にして保存・共有したり、家で印刷したりもできます。</p>
+      <p class="text">ふりかえりは、6つの質問に答えるインタビューからもつくれます。答えをつないで文にするだけで、AI は使わず、iPhone の外には送りません。</p>
+      <div class="tags">
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>写真と記録から自動で</span>
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>PDF（A4）で保存・印刷</span>
+      </div>
+    </div>
+    <div class="pic"><div class="withcard">
+      <div class="phone"><img src="./lp/lp2-album.webp" alt="アルバムの写真の見開き。その日に撮った写真がページに並んでいる" width="270" height="587" loading="lazy"></div>
+      <img class="bookcover" src="./lp/lp2-album-cover.webp" alt="アルバムの表紙" width="140" height="198" loading="lazy">
+    </div></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">05</p>
       <h3>これまでのレースを、<br>振り返れる</h3>
       <p class="text">完走したレースの数・走った距離・獲得標高を、年ごとのグラフに。フルマラソンとトレイルのベストの移り変わりも見られます。</p>
       <div class="tags">
@@ -513,9 +558,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-04.webp" alt="これまでのレースを、振り返れる" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">05</p>
+      <p class="num">06</p>
       <h3>走った都道府県が、<br>ひと目でわかる</h3>
       <p class="text">走った都道府県を地図に塗っていきます。まだ塗れていない県を見ていると、次のレース選びが楽しくなります。</p>
       <div class="tags">
@@ -525,11 +570,11 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-05.webp" alt="走った都道府県が、ひと目でわかる" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature alt"><div class="in">
+  <section class="feature"><div class="in">
     <div class="words">
-      <p class="num">06</p>
+      <p class="num">07</p>
       <h3>これから走るレースも、<br>いっしょに</h3>
-      <p class="text">大会名で探して入れるだけ。次のレースまであと何日かと、気になる大会のエントリーの受付開始・締切の前日にお知らせします。</p>
+      <p class="text">大会名で探して入れるだけ。次のレースまであと何日かを表示し、気になる大会はエントリーの締切の1か月前と1週間前に、去年走った大会は次のエントリーの時期が近づいたらお知らせします。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>大会名で探して入れるだけ</span>
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>エントリーの時期をお知らせ</span>
@@ -538,9 +583,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-06.webp" alt="これから走るレースも、いっしょに" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">07</p>
+      <p class="num">08</p>
       <h3>レースの記録を、<br>1枚の画像でシェア</h3>
       <p class="text">完走証とタイムを1枚の画像に。投稿用とストーリーズ用を選べます。背景をその日の写真にもできます。</p>
       <div class="tags">
@@ -550,18 +595,18 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-07.webp" alt="レースの記録を、1枚の画像でシェア" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature alt nopic"><div class="in">
+  <section class="feature nopic"><div class="in">
     <div class="words">
-      <p class="num">08</p>
+      <p class="num">09</p>
       <h3>これから走るレースに、<br>目標タイムと意気込み</h3>
       <p class="text">次のレースまでの日数は、トップとホーム画面・ロック画面のウィジェットに。目標タイムと意気込みを書いておけば、前回や自己ベストとの差もわかります。</p>
     </div>
   </div></section>
 
-  <section class="feature nopic"><div class="in">
+  <section class="feature alt nopic"><div class="in">
     <div class="words">
-      <p class="num">09</p>
-      <h3>次の大会とタイムを、<br>AI に相談</h3>
+      <p class="num">10</p>
+      <h3>次の大会とタイムを、<br>AI への相談文に</h3>
       <p class="text">これまでの記録から、AI に相談するための文章を作ります。コピーして、ふだん使っている AI に貼り付けて使います。アプリの中で AI が答えるわけではありません。名前・ゼッケン・写真・住所・ヘルスケアの値は、相談の文章に入れません。</p>
     </div>
   </div></section>
@@ -622,6 +667,14 @@
     <div class="qa">
       <h3><span class="q">Q</span>AI に相談すると、記録が外に送られますか？</h3>
       <p>アプリが自分で送ることはありません。相談の文章をコピーして、どの AI に貼り付けるかはご自身で決められます。名前・ゼッケン・写真・住所・ヘルスケアの値は、相談の文章に入れていません。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>レースの写真をフォトブックのようにまとめられますか？</h3>
+      <p>はい。レースごとに、完走証・タイム・コースの地図・標高のグラフと、その日に iPhone で撮った写真から、本のようなアルバムを自動でつくります。PDF（A4）にして保存・共有したり、家で印刷したりできます。印刷を注文するサービスではありません。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>振り返りを書くのが苦手です。</h3>
+      <p>「インタビューで振り返りを作る」を押して、6つの質問に答えるか候補を選ぶと、答えをつないで振り返りの文にします。iPhone の中だけで作り、AI は使わず、外にも送りません。</p>
     </div>
   </div></section>
 
