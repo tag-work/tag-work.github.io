@@ -138,6 +138,40 @@ class TestYearEnd(unittest.TestCase):
             self.assertEqual(page.index('id="nenmatsu"') < page.index('id="youbi"'), on_top, today)
 
 
+class TestTitle(unittest.TestCase):
+    """町のページの title（12/1〜1/10 は年末年始、それ以外は品目）。og:title も同じ"""
+
+    IN_SEASON = (dt.date(2026, 12, 1), TODAY, dt.date(2027, 1, 10))
+    OFF_SEASON = (dt.date(2026, 11, 30), dt.date(2027, 1, 11))
+
+    def check_title(self, t, today, expect):
+        page = B.page_town(t, today)
+        self.assertEqual(re.findall(r"<title>(.*?)</title>", page), [expect], today)
+        self.assertEqual(re.findall(r'<meta property="og:title" content="([^"]*)">', page), [expect], today)
+
+    def test_chome(self):
+        t = town(WARDS["shibuya"], "上原")
+        self.assertFalse(t.has_banchi())
+        for d in self.IN_SEASON:
+            self.check_title(t, d, "渋谷区 上原のゴミの日（収集日）｜年末年始と丁目ごとの曜日")
+        for d in self.OFF_SEASON:
+            self.check_title(t, d, "渋谷区 上原のゴミの日（収集日）｜可燃ごみ・不燃ごみ・資源の曜日")
+
+    def test_banchi(self):
+        t = next(t for w in WARDS.values() for t in w.towns if t.has_banchi())
+        head = f"{t.ward.name} {t.name}のゴミの日（収集日）｜"
+        for d in self.IN_SEASON:
+            self.check_title(t, d, head + "年末年始と丁目・番地ごとの曜日")
+        for d in self.OFF_SEASON:
+            self.check_title(t, d, head + "・".join(t.title_kinds()) + "の曜日")
+
+    def test_unique(self):
+        for d in (TODAY, self.OFF_SEASON[1]):
+            titles = [re.search(r"<title>(.*?)</title>", B.page_town(t, d)).group(1)
+                      for w in WARDS.values() for t in w.towns]
+            self.assertEqual(len(titles), len(set(titles)), d)
+
+
 class TestExpired(unittest.TestCase):
     def test_banner_after_period(self):
         w = ward_with("shibuya", period="2025-10/2026-11")

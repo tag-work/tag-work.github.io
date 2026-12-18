@@ -904,8 +904,11 @@ def town_next(town: Town) -> str:
 def page_town(town: Town, today: dt.date) -> str:
     ward = town.ward
     kinds = "・".join(town.title_kinds())
-    title = f"{ward.name} {town.name}のゴミの日｜{kinds}の曜日"
     unit = "丁目・番地" if town.has_banchi() else "丁目"
+    top = season_on_top(today)
+    # 年末年始を表の上に出す時期（12/1〜1/10）は、title も年末年始を先に出す
+    title_tail = f"年末年始と{unit}ごとの曜日" if top else f"{kinds}の曜日"
+    title = f"{ward.name} {town.name}のゴミの日（収集日）｜{title_tail}"
     desc = f"{ward.name} {town.name}の{kinds}の収集曜日と、年末年始の収集日。{unit}ごとに表で。"
     url = f"{BASE}/{ward.slug}/{town.slug}/"
     up = "../../"
@@ -915,7 +918,6 @@ def page_town(town: Town, today: dt.date) -> str:
     near = [t for t in ward.towns[max(0, i - 2):i] + ward.towns[i + 1:i + 3]]
     near_html = "".join(f'<li><a href="../{t.slug}/">{esc(t.name)}</a></li>' for t in near)
     ye = town_year_end(town, today)
-    top = season_on_top(today)
     body = f"""<main class="in">
 {breadcrumb_nav([("tagc.works", "../../../"), (APP_NAME, "../../"), (ward.name, "../"), (town.name, None)])}
 {expired_notice(ward, today)}
