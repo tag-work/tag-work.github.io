@@ -177,8 +177,8 @@ python3 tools/build_footer.py
   python3 tools/build_footer.py
   ```
   `build_store_links.py`・`build_series.py`・`build_footer.py`・gomi の `build_pages.py` は `--check` で差分の有無だけ見られる
-- **PT の入れ方**：App Store Connect の「アプリ分析」→「キャンペーン」で見えるプロバイダートークン（数字）を、
-  `tools/store_links.py` の `PT = ""` に入れて、上の順に流す。空のあいだは印の無い素の URL（`https://apps.apple.com/app/id…`）が出る
+- **PT は `128899807`**（4アプリ共通。公開してよい数字。2026-12-18 に入れた）。App Store Connect の「アプリ分析」→「キャンペーン」で見えるプロバイダートークンで、
+  `tools/store_links.py` の `PT` だけに書く。変えたら上の順に流す。App Store のリンクは `?pt=…&ct=…&mt=8` の形になる（`PT` を空にすると、印の無い素の URL に戻る）
 - Google Play（毎日般若心経だけ）には PT が無いので、`referrer`（`utm_source=tagc.works&utm_medium=web&utm_campaign=<ct>`）をいつも付ける
 - **ct は細かく分けない**（初回 DL が5件たまらないと App Store Connect に出ない）
 

@@ -5,7 +5,7 @@
   使う側：hannya/tools/build_pages.py ・ gomi/tools/build_pages.py ・ tools/build_store_links.py
 
 - PT は App Store Connect のプロバイダートークン（「アプリ分析」の「キャンペーン」で見える数字）。
-  空のあいだは、印の無い素の URL を出す。数字を入れたら、上の3つを流し直すと全ページにそろう
+  4アプリ共通で、公開してよい数字。変えたら、上の3つを流し直すと全ページにそろう（空にすると、印の無い素の URL に戻る）
 - ct（キャンペーン名）は、初回 DL が5件たまらないと App Store Connect に出ない。細かく分けない。
   一覧は tag-work.github.io/CLAUDE.md の「ストアのリンク」にある
 - Google Play には PT が無いので、referrer（utm_*）をいつも付ける
@@ -13,7 +13,7 @@
 """
 from urllib.parse import quote
 
-PT = ""   # App Store Connect のプロバイダートークン（数字）。田口さんが入れる
+PT = "128899807"   # App Store Connect のプロバイダートークン（4アプリ共通。公開してよい数字）
 
 APPS = {
     "hannya":    "6775722614",
