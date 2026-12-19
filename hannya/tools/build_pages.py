@@ -61,6 +61,13 @@ CTA_TEXT = {
                   "お手本の声と、ふりがな付きの縦書きで、般若心経をとなえられます。"),
 }
 
+# PC で見ている人だけに出す QR コード（①要約の下の案内 ②ページ下の案内の箱）。行き先は手書きの hannya/app/（端末でストアに振り分ける）。
+# 出す・出さないは CSS だけで決める（下の CSS の「PC だけ」）。画像の中身・作り方は CLAUDE.md の「QR コード」
+QR_ALT = "毎日般若心経のアプリを開く QR コード"
+QR_LEAD = "スマホで読み取ると、アプリが開けます"
+QR_OS = "iPhone・Android"
+QR_BOX = "スマホで読み取る"
+
 # 読みものページに AdSense を出すかどうか。お経の本文の横に広告を並べたくないので既定はオフ。
 ADS = False
 ADS_CLIENT, ADS_SLOT = "ca-pub-7791812422300435", "5102407537"
@@ -371,6 +378,22 @@ dl.gl dd{font-size:15px}
 .tolink{margin:10px 0 0}
 .tolink a{display:inline-flex;align-items:center;min-height:44px}
 .cta{scroll-margin-top:16px}
+.qrline,.qrbox{display:none}
+/* PC だけ（幅があり、マウスで使っている）。1行リンクの代わりに QR の案内を出す */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .tolink{display:none}
+  .qrline{display:flex;align-items:center;gap:20px;width:fit-content;margin:18px 0 0;background:#fff;
+    border:1px solid var(--line);border-radius:18px;padding:12px 28px 12px 12px}
+  .qrline img{display:block;flex:none;width:120px;height:120px}
+  .qrline b,.qrline span,.qrline small{display:block}
+  .qrline b{font-size:16px;font-weight:700;line-height:1.6;color:var(--navy)}
+  .qrline span{margin-top:2px;font-size:14.5px;line-height:1.7}
+  .qrline small{margin-top:6px;font-size:12px;line-height:1.6;color:var(--ink-soft)}
+  .qrbox{display:block;margin:4px 0 20px}
+  .qrbox img{display:block;width:140px;height:140px;margin:0 auto;box-sizing:content-box;padding:6px;
+    background:#fff;border-radius:14px}
+  .qrbox span{display:block;margin-top:8px;font-size:14px;color:#fff8ec}
+}
 .badge{display:inline-block;line-height:0}
 .badge img{height:44px;width:auto;display:block;object-fit:contain}
 .rel{display:grid;gap:10px;margin:20px 0 0}
@@ -538,6 +561,11 @@ def howto_ld(name, desc, steps):
                         for i, (n, t) in enumerate(steps)]})
 
 
+def qr_img(up, size, lazy=False):
+    lz = ' loading="lazy"' if lazy else ""
+    return f'<img src="{up}../assets/qr/hannya-app.svg" alt="{QR_ALT}" width="{size}" height="{size}"{lz}>'
+
+
 def cta(kind, up="../"):
     """ページの最後の案内の箱。要約の下の1行リンク（tolink）が #app でここへ飛ぶ"""
     _, h, p = CTA_TEXT[kind]
@@ -547,6 +575,7 @@ def cta(kind, up="../"):
   <img src="{up}icon.png" alt="毎日般若心経">
   <h2>{esc(h)}</h2>
   <p>{esc(p)}</p>
+  <div class="qrbox noprint">{qr_img(up, 140, lazy=True)}<span>{QR_BOX}</span></div>
   <div class="badges">
     <a class="badge" href="{a}"><img src="{up}../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード"></a>
     <a class="badge" href="{g}"><img src="{up}../assets/badges/google-play-badge-ja.png" alt="Google Play で手に入れよう"></a>
@@ -554,9 +583,12 @@ def cta(kind, up="../"):
 </div>"""
 
 
-def tolink(kind):
-    """要約のすぐ下の1行。iPhone と Android の両方があるので、ストアではなくページの #app へ飛ぶ"""
-    return f'<p class="tolink noprint"><a href="#app">{esc(CTA_TEXT[kind][0])}</a></p>'
+def tolink(kind, up="../"):
+    """要約のすぐ下の1行。iPhone と Android の両方があるので、ストアではなくページの #app へ飛ぶ。
+    PC では、この1行の代わりに QR の案内（qrline）が出る（CSS で切り替え）"""
+    return (f'<p class="tolink noprint"><a href="#app">{esc(CTA_TEXT[kind][0])}</a></p>\n'
+            f'  <div class="qrline noprint">{qr_img(up, 120)}'
+            f'<div><b>{QR_LEAD}</b><span>{esc(CTA_TEXT[kind][1])}</span><small>{QR_OS}</small></div></div>')
 
 
 HUBS = [
@@ -1261,7 +1293,7 @@ def page_yougo_term(idx, sutra):
 <header class="hd"><div class="wrap">
   <h1>{esc(n)}（{esc(y)}）の意味</h1>
   {sum_html(summ)}
-  {tolink('imi')}
+  {tolink('imi', up='../../')}
 </div></header>
 <main><div class="wrap">
 
@@ -1500,7 +1532,7 @@ def page_butsuzo_detail(d, deities):
   <span class="chip">{esc(d['cat'])}</span>
   <h1>{esc(d['name'])}<small>{esc(d['yomi'])}</small></h1>
   <p class="lede">{esc(d['desc'])}</p>
-  {tolink('butsuzo')}
+  {tolink('butsuzo', up='../../')}
 </div></header>
 <main><div class="wrap">
 

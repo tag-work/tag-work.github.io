@@ -40,6 +40,11 @@ PAGES = {
         "banner": ("hannya", "hannya-banner"), "badge_ct": "hannya-lp",
         "count": {"appstore": 2, "play": 2},
     },
+    # PC の QR コードの行き先（端末でストアに振り分ける）。noindex なのでバナーは入れない
+    "hannya/app/index.html": {
+        "banner": None, "badge_ct": "hannya-qr",
+        "count": {"appstore": 1, "play": 1},
+    },
     "gomi/index.html": {
         "banner": ("gomi", "gomi-banner"), "badge_ct": "gomi-lp",
         "count": {"appstore": 2, "gomi_web": 1},

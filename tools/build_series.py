@@ -83,11 +83,15 @@ GENERATED_GLOBS = [
     ("gomi/*/*/index.html",   "gomi", "gomi/tools/build_pages.py"),
 ]
 
+# 上の glob に当たるが、build_pages.py が作っていない手書きのページ（帯を入れない）
+#   hannya/app/ … PC の QR コードの行き先。ストアに振り分けるだけのページ
+EXCLUDE = {"hannya/app/index.html"}
+
 
 def targets() -> list[tuple[str, str | None, str | None]]:
     """(パス, self_id, 生成ページなら作ったスクリプト) の一覧。"""
     out = [(p, s, None) for p, s in TARGETS]
-    seen = {p for p, _ in TARGETS}
+    seen = {p for p, _ in TARGETS} | EXCLUDE
     for g, self_id, script in GENERATED_GLOBS:
         for f in sorted(SITE.glob(g)):
             p = f.relative_to(SITE).as_posix()

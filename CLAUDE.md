@@ -172,7 +172,7 @@ python3 tools/build_footer.py
   ```bash
   python3 hannya/tools/build_pages.py     # ★--check が無い。流すと読みものの帯が空に戻る
   python3 gomi/tools/build_pages.py
-  python3 tools/build_store_links.py      # 手書きのページ（hannya・gomi・kaimono・mochimono の index.html と simple/index.html）
+  python3 tools/build_store_links.py      # 手書きのページ（hannya・gomi・kaimono・mochimono の index.html と hannya/app/・simple/）
   python3 tools/build_series.py
   python3 tools/build_footer.py
   ```
@@ -186,6 +186,7 @@ python3 tools/build_footer.py
 |---|---|
 | `hannya-lp` | `hannya/index.html` のバッジ2か所（App Store・Google Play） |
 | `hannya-yomimono` | `hannya/` の読みもの全部（`cta()` の箱） |
+| `hannya-qr` | `hannya/app/index.html` のバッジ2か所（PC の QR コードから来た人。自動で移る先も同じ URL） |
 | `gomi-lp` | `gomi/index.html` の紹介のバッジ2か所 |
 | `gomi-area` | gomi の区・町ページ全部（h1 下の1行と案内の箱） |
 | `gomi-web` | `gomi/index.html` のブラウザ版の「App Store」リンク |
@@ -205,6 +206,18 @@ python3 tools/build_footer.py
   **finish/ は App Store に出るまで入れない**（今は `finish/index.html` にコメントで置いてあるだけ）
 - 読みものの案内の箱（`#app`）と要約の下の1行リンクの文言は、`hannya/tools/build_pages.py` の `CTA_TEXT` の1か所。
   1行リンクはストアではなく `#app` へ飛ぶ（iPhone と Android の両方があるため）。印刷には出さない（`.noprint`）
+
+### QR コード（毎日般若心経の読みもの。PC だけ。2026-12-19）
+
+PC で読んでいる人がスマホでアプリを開けるように、読みもの全部の2か所に出す。①要約の下（1行リンクの代わり。120px）②案内の箱 `#app` のバッジの上（140px）。
+
+- **出す・出さないは CSS だけ**：`@media (min-width:900px) and (hover:hover) and (pointer:fine)`。スマホ・タブレットと印刷には出さない。
+  文言（`QR_*`）と見た目は `hannya/tools/build_pages.py` の1か所
+- 行き先は **`hannya/app/index.html`（手書き）**。iPhone・iPad は App Store、Android は Google Play へ移る。PC と JS の動かない人にはバッジだけのページ。
+  GA の page_view を送ってから移る（待つのは最長 0.8 秒）。**noindex。canonical・Smart App Banner・sitemap・シリーズの帯には入れない**
+  （`build_series.py` の `EXCLUDE`）。**URL は QR に入っているので変えない**
+- 画像は `assets/qr/hannya-app.svg`（`https://tagc.works/hannya/app/`・誤り訂正 M・余白4マス・`#233a5e`）。
+  作る道具はリポジトリに置かない。作り直すときは Python の segno で `error="m", boost_error=False, border=4, omitsize=True`（`omitsize` が無いと `viewBox` が付かず、縮めたときに切れる）。**作ったら必ず読み取って URL を確かめる**
 
 ## ストアのバッジ
 

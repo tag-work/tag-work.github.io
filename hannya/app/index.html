@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- ★PC の読みものに出す QR コード（assets/qr/hannya-app.svg）の行き先。手書きのページ（hannya/tools/build_pages.py は作らない・消さない）。
+     iPhone・iPad は App Store、Android は Google Play へ自動で移る。PC と、JS が動かない人には、このページ（アイコンと2つのバッジ）がそのまま見える。
+     ストアの URL は下のバッジの href だけ（tools/build_store_links.py が ct=hannya-qr で入れ直す）。JS もそれを読む。
+     ★noindex。canonical・Smart App Banner・sitemap・シリーズの帯には入れない。この URL は QR に入っているので変えない -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>毎日般若心経</title>
+<meta name="theme-color" content="#233a5e">
+<link rel="icon" href="../icon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 22px;
+  background:#fbf3ea;color:#233a5e;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;text-align:center}
+.icon{display:block;width:96px;height:96px;margin:0 auto;border-radius:22px}
+h1{margin:18px 0 26px;font-size:24px;font-weight:700;letter-spacing:.04em;line-height:1.5}
+.badges{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.badge{display:inline-block;line-height:0}
+.badge img{display:block;height:48px;width:auto}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SE4GTXSLEW"></script>
+</head>
+<body>
+<main>
+  <img class="icon" src="../icon.png" alt="" width="96" height="96">
+  <h1>毎日般若心経</h1>
+  <div class="badges">
+    <a class="badge" href="https://apps.apple.com/app/id6775722614?pt=128899807&amp;ct=hannya-qr&amp;mt=8"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="131" height="48"></a>
+    <a class="badge" href="https://play.google.com/store/apps/details?id=work.tagc.hannya&amp;referrer=utm_source%3Dtagc.works%26utm_medium%3Dweb%26utm_campaign%3Dhannya-qr"><img src="../../assets/badges/google-play-badge-ja.png" alt="Google Play で手に入れよう" width="162" height="48"></a>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+
+  var ua = navigator.userAgent || "";
+  // iPadOS の Safari は Mac と名乗るので、タッチの有無も見る（Mac はタッチ 0）
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var host = ios ? "apps.apple.com" : /Android/.test(ua) ? "play.google.com" : "";
+  var link = host && document.querySelector('.badge[href*="' + host + '"]');
+
+  var moved = false;
+  function go() {
+    if (moved || !link) return;
+    moved = true;
+    location.replace(link.href);   // 「戻る」でこのページに戻って、また移ることがないように
+  }
+  if (link) setTimeout(go, 800);   // GA が読めない・遅いときも、最長 0.8 秒で移る
+
+  gtag("js", new Date());
+  gtag("config", "G-SE4GTXSLEW", { send_page_view: false });
+  gtag("event", "page_view", { event_callback: go, transport_type: "beacon" });
+})();
+</script>
+</body>
+</html>
