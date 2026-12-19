@@ -109,6 +109,22 @@ dl.gl dd{font-size:15px}
 .tolink{margin:10px 0 0}
 .tolink a{display:inline-flex;align-items:center;min-height:44px}
 .cta{scroll-margin-top:16px}
+.qrline,.qrbox{display:none}
+/* PC だけ（幅があり、マウスで使っている）。1行リンクの代わりに QR の案内を出す */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  .tolink{display:none}
+  .qrline{display:flex;align-items:center;gap:20px;width:fit-content;margin:18px 0 0;background:#fff;
+    border:1px solid var(--line);border-radius:18px;padding:12px 28px 12px 12px}
+  .qrline img{display:block;flex:none;width:120px;height:120px}
+  .qrline b,.qrline span,.qrline small{display:block}
+  .qrline b{font-size:16px;font-weight:700;line-height:1.6;color:var(--navy)}
+  .qrline span{margin-top:2px;font-size:14.5px;line-height:1.7}
+  .qrline small{margin-top:6px;font-size:12px;line-height:1.6;color:var(--ink-soft)}
+  .qrbox{display:block;margin:4px 0 20px}
+  .qrbox img{display:block;width:140px;height:140px;margin:0 auto;box-sizing:content-box;padding:6px;
+    background:#fff;border-radius:14px}
+  .qrbox span{display:block;margin-top:8px;font-size:14px;color:#fff8ec}
+}
 .badge{display:inline-block;line-height:0}
 .badge img{height:44px;width:auto;display:block;object-fit:contain}
 .rel{display:grid;gap:10px;margin:20px 0 0}
@@ -151,6 +167,7 @@ footer a{color:var(--ink-soft)}
   <h1>大威徳明王<small>だいいとくみょうおう</small></h1>
   <p class="lede">六つの顔・六本の腕・六本の足を持ち、悪を打ち破る明王。水牛にまたがる姿で表されます。</p>
   <p class="tolink noprint"><a href="#app">となえて、仏さまを集める（アプリ）›</a></p>
+  <div class="qrline noprint"><img src="../../../assets/qr/hannya-app.svg" alt="毎日般若心経のアプリを開く QR コード" width="120" height="120"><div><b>スマホで読み取ると、アプリが開けます</b><span>となえた日数で、仏さまが集まる</span><small>iPhone・Android</small></div></div>
 </div></header>
 <main><div class="wrap">
 
@@ -176,6 +193,7 @@ footer a{color:var(--ink-soft)}
   <img src="../../icon.png" alt="毎日般若心経">
   <h2>となえた日数で、仏さまが集まる</h2>
   <p>お手本の声に合わせて般若心経をとなえるアプリです。となえた日数に応じて、仏さまが少しずつ集まります。</p>
+  <div class="qrbox noprint"><img src="../../../assets/qr/hannya-app.svg" alt="毎日般若心経のアプリを開く QR コード" width="140" height="140" loading="lazy"><span>スマホで読み取る</span></div>
   <div class="badges">
     <a class="badge" href="https://apps.apple.com/app/id6775722614?pt=128899807&amp;ct=hannya-yomimono&amp;mt=8"><img src="../../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード"></a>
     <a class="badge" href="https://play.google.com/store/apps/details?id=work.tagc.hannya&amp;referrer=utm_source%3Dtagc.works%26utm_medium%3Dweb%26utm_campaign%3Dhannya-yomimono"><img src="../../../assets/badges/google-play-badge-ja.png" alt="Google Play で手に入れよう"></a>
