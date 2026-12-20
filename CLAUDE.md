@@ -194,7 +194,10 @@ python3 tools/build_footer.py
 | `kaimono-web` | `kaimono/index.html` の `APP_STORE_URL`（受け取った人の画面） |
 | `mochimono-lp` | `mochimono/index.html` のバッジ2か所 |
 | `simple` | `simple/index.html` のバッジ3つ |
-| `hannya-banner`・`gomi-banner`・`kaimono-banner`・`mochimono-banner` | Smart App Banner（`<meta name="apple-itunes-app">`） |
+| `finish-lp` | `finish/index.html` のバッジ2か所 |
+| `finish-race` | finish のレースレポ全部（案内の箱） |
+| `finish-read` | finish の読みもの全部（案内の箱） |
+| `hannya-banner`・`gomi-banner`・`kaimono-banner`・`mochimono-banner`・`finish-banner` | Smart App Banner（`<meta name="apple-itunes-app">`） |
 
 - **Smart App Banner** があるのは `hannya/index.html` と読みもの全部、`gomi/index.html` と区・町ページ全部、`kaimono/index.html`、`mochimono/index.html`。
   **`app-argument` は入れない**。**選んだ丁目・地区 ID・`#` の中身を、リンクにもバナーにも入れない**
@@ -203,7 +206,7 @@ python3 tools/build_footer.py
   （ページにバッジを足した・減らしたら `PAGES` の `count` も直す）
 - **アプリを公開したら、バナーも足す**：`store_links.py` の `APPS` に ID を足し、手書きのページなら `build_store_links.py` の `PAGES` に1件足す
   （`<meta name="apple-itunes-app">` が無ければ「★App Store に出たら…」のコメントの行を置きかえ、それも無ければ canonical の次の行に入れる）。
-  **finish/ は App Store に出るまで入れない**（今は `finish/index.html` にコメントで置いてあるだけ）
+  **finish/ は 1.0 公開済み（2026-12-20、id6845357354）**。バナーは `finish/index.html` だけ。ID と ct は `finish/tools/build_pages.py` にあり（`CT_*`）、バッジとバナーもこれが入れ直す（`build_store_links.py` の対象ではない）
 - 読みものの案内の箱（`#app`）と要約の下の1行リンクの文言は、`hannya/tools/build_pages.py` の `CTA_TEXT` の1か所。
   1行リンクはストアではなく `#app` へ飛ぶ（iPhone と Android の両方があるため）。印刷には出さない（`.noprint`）
 
@@ -327,7 +330,7 @@ google.com, pub-7791812422300435, DIRECT, f08c47fec0942fa0
   python3 finish/tools/build_pages.py
   ```
   共通フッターは build_pages.py が `tools/footer.html` から直接入れる（build_footer.py の対象には入れていない）。**footer.html を直したら finish の build_pages.py も流す**。
-  **App Store に出たら、`/finish/index.html` のバッジのコメントを外すのと同じときに、スクリプトの `APP_BADGE` のコメントを外して流し直す**（6本の案内ブロックのバッジ）。
+  **1.0 公開済み（2026-12-20、id6845357354）**。読みものとレースレポの案内ブロックのバッジは、スクリプトの `APP_BADGE` の1か所。
 
 ### お知らせのファイル `finish/hitokoto.json`（2026-12-14）
 
