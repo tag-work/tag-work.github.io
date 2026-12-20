@@ -199,7 +199,7 @@ python3 tools/build_footer.py
 | `finish-read` | finish の読みもの全部（案内の箱） |
 | `hannya-banner`・`gomi-banner`・`kaimono-banner`・`mochimono-banner`・`finish-banner` | Smart App Banner（`<meta name="apple-itunes-app">`） |
 
-- **Smart App Banner** があるのは `hannya/index.html` と読みもの全部、`gomi/index.html` と区・町ページ全部、`kaimono/index.html`、`mochimono/index.html`。
+- **Smart App Banner** があるのは `hannya/index.html` と読みもの全部、`gomi/index.html` と区・町ページ全部、`kaimono/index.html`、`mochimono/index.html`、`finish/index.html`。
   **`app-argument` は入れない**。**選んだ丁目・地区 ID・`#` の中身を、リンクにもバナーにも入れない**
 - **JSON-LD の `installUrl` などは、印の無い素の URL のまま**（`hannya/tools/build_pages.py` の `APPSTORE` ／ `PLAY`）
 - `build_store_links.py` はコメント（`<!-- … -->`）の中を書き換えない。見つかったリンクの数がページごとの `count` と違うと止まる
@@ -322,8 +322,8 @@ google.com, pub-7791812422300435, DIRECT, f08c47fec0942fa0
 
 完走ログ（iOS アプリ）の紹介ページ。`index.html` / `privacy.html` / `terms.html` と `lp/` の画像。
 
-- `finish/kansosho-seiri/` `kirokusho-web/` `trail-kiroku/` `trail-pb/` `hatsu-full/` `todofuken/` — 読みもの6本（2026-12-15）。**手で編集しない。すべて `finish/tools/build_pages.py` の生成物**。
-  本文・タイトル・日付・ほかの記事の一覧は、スクリプトの `ARTICLES` だけを直して流し直す（本文は田口さんの原稿のまま。言い回しを変えるときは田口さんに確かめる）。
+- `finish/kansosho-seiri/` `kirokusho-web/` `trail-kiroku/` `trail-pb/` `hatsu-full/` `todofuken/` `ai-taikai-erabi/` `ai-time-yosou/` — 読みもの8本、`finish/race/` の `kumano-2026/` `nikko-2025/` `kobo-trail-2026/` — レースレポ3本。**手で編集しない。すべて `finish/tools/build_pages.py` の生成物**。
+  本文・タイトル・日付・ほかの記事の一覧は、スクリプトの `ARTICLES`（レースレポは `RACES`）だけを直して流し直す（本文は田口さんの原稿のまま。言い回しを変えるときは田口さんに確かめる）。
   `finish/index.html` の「読みもの」（`<!-- READS:START -->` 〜 `<!-- READS:END -->`）と、sitemap.xml の `/finish/<読みもの>/` の行・`/finish/` の `<lastmod>` もこれが入れ直す。
   URL（slug）は公開後は変えない。`--check` で差分の有無だけ見られる。
   ```bash
