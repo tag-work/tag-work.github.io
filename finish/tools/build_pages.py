@@ -18,7 +18,8 @@
     例外：AI の2本の title（<title> と og:title）だけ「ChatGPT などの」を入れる（2026-12-16 田口さん決定。h1・本文・要約・description・FAQ・headline には入れない）
   - 共通フッターは tools/footer.html をそのまま入れる（build_footer.py が入れるものと同じ文字）。
     footer.html を直したら、このスクリプトも流し直す
-  - 案内ブロックの App Store のバッジは APP_BADGE の1か所（リンクは /finish/index.html のバッジと同じにする）
+  - App Store のリンクと Smart App Banner は、tools/store_links.py（PT と URL の形）を読んで作る。ct は CT_* の1か所。
+    /finish/index.html のバッジ2つとバナーも、ここで入れ直す（ページ側の URL を手で直さない）。JSON-LD は印の無い素の URL のまま
   - URL（slug）は公開後は変えない
 """
 
@@ -31,6 +32,17 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[2]          # tag-work.github.io
 FIN = SITE / "finish"
 FOOTER_HTML = SITE / "tools" / "footer.html"
+
+sys.dont_write_bytecode = True   # __pycache__ を作らない
+sys.path.insert(0, str(SITE / "tools"))
+import store_links  # noqa: E402
+
+# 完走ログのストアのリンク。PT と URL の形は store_links.py、ct（置き場所の印）はここだけ
+store_links.APPS.setdefault("finish", "6845357354")
+CT_LP = "finish-lp"            # 紹介ページのバッジ2つ
+CT_RACE = "finish-race"        # レースレポ
+CT_READ = "finish-read"        # 読みもの
+CT_BANNER = "finish-banner"    # 紹介ページの Smart App Banner
 BASE = "https://tagc.works/finish/"
 IMAGE = BASE + "lp/icon-512.png"
 
@@ -346,8 +358,13 @@ ARTICLES = [
     },
 ]
 
-# 案内ブロックの App Store のバッジ（2026-12-20 に出した。リンクは /finish/index.html のバッジと同じにする）
-APP_BADGE = """<p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>"""
+
+def store_href(ct: str) -> str:
+    return store_links.attr(store_links.appstore("finish", ct))
+
+
+# 案内ブロックの App Store のバッジ（読みもの。レースレポは race_page で ct と画像のパスを替える）
+APP_BADGE = f"""<p class="cta"><a class="badge" href="{store_href(CT_READ)}"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>"""
 
 # ── レースレポ（2026-12-18）──────────────────────────────────────────
 # /finish/race/<slug>/ に書き出す。読みもの（ARTICLES）とは別の一覧にして、
@@ -981,7 +998,8 @@ def race_page(r: dict) -> str:
         for s in r["related"])
     lds = "\n".join(ld(x) for x in race_jsonld(r))
     footer = FOOTER_HTML.read_text(encoding="utf-8").strip()
-    badge = APP_BADGE.replace('src="../../assets/', f'src="{P}../assets/')
+    badge = (APP_BADGE.replace('src="../../assets/', f'src="{P}../assets/')
+             .replace(store_href(CT_READ), store_href(CT_RACE)))
     og = f"{u}img/{r['og']}"
     return f"""<!DOCTYPE html>
 <html lang="ja">
@@ -1093,7 +1111,15 @@ def reads_block() -> str:
 def update_lp(text: str) -> str:
     if not READS_RE.search(text):
         raise SystemExit("finish/index.html に <!-- READS:START --> 〜 <!-- READS:END --> がありません")
-    return READS_RE.sub(lambda m: reads_block(), text, count=1)
+    text = READS_RE.sub(lambda m: reads_block(), text, count=1)
+    # バッジ2つのリンクと Smart App Banner
+    text, n = re.subn(r'(<a class="badge" href=")[^"]*(")', lambda m: m[1] + store_href(CT_LP) + m[2], text)
+    if n != 2:
+        raise SystemExit(f"finish/index.html のバッジが2つではありません（{n}）")
+    text, n = re.subn(r'<meta name="apple-itunes-app"[^>]*>', lambda m: store_links.banner("finish", CT_BANNER), text)
+    if n != 1:
+        raise SystemExit(f"finish/index.html の Smart App Banner が1つではありません（{n}）")
+    return text
 
 
 def update_sitemap(text: str) -> str:
