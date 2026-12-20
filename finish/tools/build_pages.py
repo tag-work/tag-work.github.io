@@ -18,7 +18,7 @@
     例外：AI の2本の title（<title> と og:title）だけ「ChatGPT などの」を入れる（2026-12-16 田口さん決定。h1・本文・要約・description・FAQ・headline には入れない）
   - 共通フッターは tools/footer.html をそのまま入れる（build_footer.py が入れるものと同じ文字）。
     footer.html を直したら、このスクリプトも流し直す
-  - App Store に出たら、案内ブロックのバッジのコメントを外す（APP_BADGE。/finish/index.html と同じとき）
+  - 案内ブロックの App Store のバッジは APP_BADGE の1か所（リンクは /finish/index.html のバッジと同じにする）
   - URL（slug）は公開後は変えない
 """
 
@@ -346,10 +346,8 @@ ARTICLES = [
     },
 ]
 
-# App Store に出たら、コメントを外す（/finish/index.html のバッジと同じとき）
-APP_BADGE = """<!-- ★App Store に出たら、コメントを外す（/finish/index.html と同じとき。build_pages.py の APP_BADGE を直して流し直す）
-    <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
-    -->"""
+# 案内ブロックの App Store のバッジ（2026-12-20 に出した。リンクは /finish/index.html のバッジと同じにする）
+APP_BADGE = """<p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354"><img src="../../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>"""
 
 # ── レースレポ（2026-12-18）──────────────────────────────────────────
 # /finish/race/<slug>/ に書き出す。読みもの（ARTICLES）とは別の一覧にして、
