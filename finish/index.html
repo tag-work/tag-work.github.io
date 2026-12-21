@@ -7,20 +7,21 @@
 <!-- ★完走ログの紹介ページ（App Store のサポート URL を兼ねる）。2026-12-13 に作り直し。
      2026-12-19 に「完走するたび、次のレースに出たくなる。」で組み直し。
      手本は Claude outputs/tagcworks-finish-narrative/board-lp-narrative.html（画面はストアのスクショ第6版。すべて架空）。
-     並び：ヘッダー → ファーストビュー → 帯（走る → 残す → また走りたくなる） → 完走ログとは → 章1（特長 01〜04） → 章2（特長 05〜08） → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
+     2026-12-21 に 1.2（ショートムービー）に合わせ、ファーストビューを C2（地に写真・アルバムの見開き・ムービー・次のレースまで）にし、特長 04 を足した。
+     並び：ヘッダー → ファーストビュー → 帯（走る → 残す → また走りたくなる） → 完走ログとは → 章1（特長 01〜05） → 章2（特長 06〜09） → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
      768px でスマホ（1列・特長は文→画面）と PC（左右交互）を切り替える。
      ★完走ログは「超シンプルシリーズ」ではない ── 「超」マーク・シリーズの帯は入れない。
      ★「無料」「広告なし」「値段」「Android」と他社の名前は書かない
      ★見出しは h1 が1つ、章と節が h2、特長が h3。ブランドの行・帯・「もう一度」のひとことは p
      ★「完走ログとは」の文・meta description・MobileApplication の description はそろえる（直したら全部） -->
 <title>完走ログ｜トレラン・マラソンの完走証を写真で記録</title>
-<meta name="description" content="完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバム、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。">
+<meta name="description" content="完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバムとショートムービー、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。">
 <link rel="canonical" href="https://tagc.works/finish/">
 <link rel="icon" href="./lp/icon.png">
 <link rel="apple-touch-icon" href="./lp/icon-512.png">
 <meta name="apple-itunes-app" content="app-id=6845357354, affiliate-data=pt=128899807&amp;ct=finish-banner&amp;mt=8">
 <meta property="og:title" content="完走ログ｜完走するたび、次のレースに出たくなる。">
-<meta property="og:description" content="完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバム、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。">
+<meta property="og:description" content="完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバムとショートムービー、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。">
 <meta property="og:url" content="https://tagc.works/finish/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://tagc.works/finish/lp/icon.png">
@@ -88,7 +89,12 @@
   #lp .hd .site { font-family: var(--num); font-size: 13px; font-weight: 600; color: rgba(255,255,255,.75); text-decoration: none; }
 
   /* ファーストビュー */
-  #lp .hero { background: var(--green); padding: 40px 0 48px; color: #fff; }
+  /* 地は稜線を走るランナーの写真（装飾・alt は空）に暗い緑を重ねる。スマホは文が全幅なので上ほど濃く、PC は左から右へ薄く */
+  #lp .hero { position: relative; overflow: hidden; background: #102219; padding: 40px 0 48px; color: #fff; }
+  #lp .hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 100%; }
+  #lp .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,34,25,.82) 0%, rgba(16,34,25,.74) 55%, rgba(16,34,25,.40) 100%); }
+  #lp .hero::before { z-index: 1; }
+  #lp .hero > .in { position: relative; z-index: 2; }
   #lp .hero .copy { text-align: center; }
   #lp .appicon { width: 76px; height: 76px; border-radius: 22%; box-shadow: 0 8px 20px rgba(0,0,0,.2); margin: 0 auto; }
   #lp .appname { margin-top: 18px; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.85); }
@@ -108,9 +114,18 @@
   #lp .stack > * { position: absolute; }
   #lp .stack .phone { width: calc(var(--u) * var(--pw)); height: calc(var(--u) * var(--ph)); border-width: calc(var(--u) * 11); border-radius: calc(var(--u) * 46); }
   #lp .paper { height: auto; background: #fff; padding: calc(var(--u) * 5); box-shadow: 0 16px 34px rgba(0,0,0,.32); }
-  #lp .s-hero { --w: 460; --h: 652; --pw: 290; --ph: 630; --u: min(.74px, calc((100vw - 48px) / 460)); }
-  #lp .s-hero .phone { left: 0; top: 0; }
-  #lp .s-hero .paper { left: calc(var(--u) * 140); top: calc(var(--u) * 404); width: calc(var(--u) * 320); transform: rotate(4deg); }
+  /* ファーストビューの絵（1.2〜）：アルバムの見開き・右上に縦長のムービー・下に「次のレースまで」のカード */
+  #lp .s-hero { --w: 460; --h: 500; --u: min(.74px, calc((100vw - 48px) / 460)); }
+  #lp .s-hero .spread { left: 0; top: calc(var(--u) * 128); width: calc(var(--u) * 410); height: auto; background: #fff; padding: calc(var(--u) * 6); box-shadow: 0 18px 40px rgba(0,0,0,.38); transform: rotate(-3deg); }
+  #lp .s-hero .movie { left: calc(var(--u) * 300); top: 0; width: calc(var(--u) * 150); height: calc(var(--u) * 267); border: calc(var(--u) * 5) solid #fff; border-radius: calc(var(--u) * 18); overflow: hidden; background: #fff; box-shadow: 0 18px 40px rgba(0,0,0,.4); transform: rotate(4deg); box-sizing: content-box; }
+  #lp .s-hero .movie img { width: 100%; height: 100%; object-fit: cover; }
+  /* 再生の印。大会名とロゴにかからないよう、空のところに置く */
+  #lp .s-hero .play { position: absolute; left: 50%; top: 27%; width: calc(var(--u) * 46); height: calc(var(--u) * 46); margin: calc(var(--u) * -23) 0 0 calc(var(--u) * -23); border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 4px 14px rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; }
+  #lp .s-hero .play svg { width: 38%; height: 38%; margin-left: 8%; }
+  #lp .s-hero .next { left: calc(var(--u) * 26); top: calc(var(--u) * 392); background: #fff; color: var(--ink); border-radius: calc(var(--u) * 16); padding: calc(var(--u) * 14) calc(var(--u) * 22); box-shadow: 0 14px 30px rgba(0,0,0,.32); line-height: 1.3; white-space: nowrap; }
+  #lp .s-hero .next .k { display: block; font-size: calc(var(--u) * 14); font-weight: 700; color: var(--sub); }
+  #lp .s-hero .next .v { display: block; margin-top: calc(var(--u) * 4); font-size: calc(var(--u) * 20); font-weight: 900; color: var(--green); }
+  #lp .s-hero .next .v b { font-family: var(--num); font-size: calc(var(--u) * 38); font-weight: 800; margin: 0 .12em; }
   #lp .hero .pic { margin-top: 34px; }
 
   /* 帯「走る → 残す → また走りたくなる」（★見出しにしない） */
@@ -131,7 +146,7 @@
   #lp .chapter h2 { margin-top: 8px; font-size: min(24px, calc((100vw - 44px) / 14.2)); font-weight: 900; line-height: 1.45; color: var(--green); }
   #lp .chapter .lead { max-width: 760px; margin: 14px auto 0; font-size: 15px; line-height: 1.85; color: var(--sub); }
 
-  /* 特長 01〜08（スマホは文→画面。PC は左右交互） */
+  /* 特長 01〜09（スマホは文→画面。PC は左右交互。地の色は番号の奇数が白・偶数がクリーム） */
   #lp .feature { background: #fff; padding: 48px 0; }
   #lp .feature.alt { background: var(--cream); }
   #lp .feature .num { font-family: var(--num); font-weight: 800; font-size: 15px; line-height: 1.6; color: #8A6A0E; }
@@ -147,7 +162,12 @@
   #lp .s-album .a2 { left: calc(var(--u) * 190); top: calc(var(--u) * 22); width: calc(var(--u) * 375); padding: 0; transform: rotate(3deg); }
   #lp .s-album .a3 { left: calc(var(--u) * 30); top: calc(var(--u) * 306); width: calc(var(--u) * 524); padding: calc(var(--u) * 6); transform: rotate(-1.5deg); }
 
-  /* 04 の端末と、その日の写真・動画 */
+  /* 04 のショートムービー（コースを進むコマ・右下に小さくタイムのコマ。ストアのスクショ 03 と同じ組み方） */
+  #lp .s-movie { --w: 420; --h: 600; --pw: 262; --ph: 570; --u: min(.72px, calc((100vw - 48px) / 420)); }
+  #lp .s-movie .phone { left: 0; top: 0; }
+  #lp .s-movie .mini { left: auto; right: 0; top: auto; bottom: 0; width: calc(var(--u) * 150); height: calc(var(--u) * 326); border-width: calc(var(--u) * 7); border-radius: calc(var(--u) * 28); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+
+  /* 05 の端末と、その日の写真・動画 */
   #lp .s-day { --w: 480; --h: 587; --pw: 248; --ph: 565; --u: min(.72px, calc((100vw - 48px) / 480)); }
   #lp .s-day .phone { left: calc(var(--u) * 210); top: 0; }
   #lp .s-day .phone img { object-fit: cover; }
@@ -213,6 +233,8 @@
     #lp .hd .logo { height: 30px; }
 
     #lp .hero { padding: 70px 0 80px; }
+    #lp .hero .bg { object-position: 35% 70%; }
+    #lp .hero::before { background: linear-gradient(90deg, rgba(16,34,25,.80) 0%, rgba(16,34,25,.36) 100%); }
     #lp .hero .in { display: flex; align-items: center; gap: 56px; }
     #lp .hero .copy { flex: 1; min-width: 0; text-align: left; }
     #lp .brand { display: flex; align-items: center; gap: 12px; }
@@ -249,7 +271,7 @@
     #lp .feature .text { font-size: 16px; }
     #lp .feature .tag { font-size: 14px; }
     #lp .feature .pic { margin-top: 0; flex: none; }
-    #lp .s-album, #lp .s-day { --u: 1px; }
+    #lp .s-album, #lp .s-day, #lp .s-movie { --u: 1px; }
     #lp .s-day .len { padding: 3px 7px; font-size: 11px; }
 
     #lp .data { padding: 72px 0; }
@@ -275,7 +297,7 @@
     #lp .hero .in { gap: 40px; }
     #lp .s-hero { --u: .7px; }
     #lp .hero h1 { font-size: min(40px, calc((100vw - 442px) / 12.2)); }
-    #lp .s-album, #lp .s-day { --u: .6px; }
+    #lp .s-album, #lp .s-day, #lp .s-movie { --u: .6px; }
     #lp .feature .in { gap: 56px; }
     #lp .feature h3 { font-size: 30px; }
   }
@@ -295,7 +317,7 @@
   "downloadUrl": "https://apps.apple.com/app/id6845357354",
   "sameAs": "https://apps.apple.com/app/id6845357354",
   "image": "https://tagc.works/finish/lp/icon-512.png",
-  "description": "完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバム、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。途中でやめたレース（DNF）も、はじめての1本も、ちゃんと残せます。",
+  "description": "完走ログは、トレイルランとマラソンの完走証（記録証）やリザルトを写真で読み取り、大会記録として残す iPhone アプリです。自己ベストとバッジ、1大会ごとのアルバムとショートムービー、走った都道府県の地図、年ごとのレポート、これから走るレースのお知らせまで、ひとつにまとまります。途中でやめたレース（DNF）も、はじめての1本も、ちゃんと残せます。",
   "featureList": [
     "完走証の写真から、自動で読み取り",
     "ワークアウトも写真も、自動で入る",
@@ -403,6 +425,14 @@
     },
     {
       "@type": "Question",
+      "name": "ショートムービーはどうやってつくりますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "レースの詳細の「この日を残す・見せる」から「ムービー」を押すと、その日に撮った写真と動画から iPhone の中でつくります。写真の位置情報や、心拍などのヘルスケアの値は使いません。"
+      }
+    },
+    {
+      "@type": "Question",
       "name": "振り返りを書くのが苦手です。",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -457,14 +487,16 @@
     <a class="site pc" href="https://tagc.works/">tagc.works</a>
   </div></header>
 
-  <section class="hero"><div class="in">
+  <section class="hero">
+    <img class="bg" src="./lp/lp2-hero-bg.webp" alt="" width="1200" height="800" loading="eager" fetchpriority="high">
+    <div class="in">
     <div class="copy">
       <div class="brand">
         <img class="appicon" src="./lp/icon.png" srcset="./lp/icon.png 256w, ./lp/icon-512.png 512w" sizes="76px" alt="完走ログのアイコン" width="76" height="76" loading="eager">
         <p class="appname">完走ログ ― トレラン・マラソンの完走証と大会記録</p>
       </div>
       <h1>完走するたび、<br>次のレースに出たくなる。</h1>
-      <p class="lead">トレイルラン・マラソンの完走証（記録証）を撮るだけで、大会名・タイム・順位を読み取り、レースごとの思い出のアルバムができる iPhone アプリです。<br>バッジ集めや都道府県制覇で、次のレース探しも楽しくなります。</p>
+      <p class="lead">トレイルラン・マラソンの完走証（記録証）を撮るだけで、大会名・タイム・順位を読み取り、レースごとの思い出のアルバムとショートムービーができる iPhone アプリです。<br>バッジ集めや都道府県制覇で、次のレース探しも楽しくなります。</p>
       <p class="cta"><a class="badge" href="https://apps.apple.com/app/id6845357354?pt=128899807&amp;ct=finish-lp&amp;mt=8"><img src="../assets/badges/app-store-badge-ja.svg" alt="App Store でダウンロード" width="147" height="54"></a></p>
       <ul class="chips">
         <li>✓ 写真を撮るだけ</li>
@@ -474,8 +506,9 @@
     </div>
     <div class="pic">
       <div class="stack s-hero">
-        <div class="phone"><img src="./lp/lp2-album-record.webp" alt="アルバムの画面。完走証とレースの記録が見開きに並んでいる" width="290" height="630" loading="eager" fetchpriority="high"></div>
-        <img class="paper" src="./lp/lp2-album-spread.webp" alt="紙に印刷したアルバムの見開き" width="1040" height="735" loading="eager">
+        <img class="spread" src="./lp/lp2-hero-album.webp" alt="アルバムの見開き。区間ごとに写真が並ぶ" width="1040" height="736" loading="eager">
+        <div class="movie"><img src="./lp/lp2-hero-movie.webp" alt="ショートムービーのはじまりの画面。大会名と日付" width="400" height="710" loading="eager"><span class="play" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="#2F5D46"/></svg></span></div>
+        <p class="next"><span class="k">次のレースまで</span><span class="v">あと<b>12</b>日</span></p>
       </div>
     </div>
   </div></section>
@@ -542,6 +575,22 @@
   <section class="feature alt"><div class="in">
     <div class="words">
       <p class="num">04</p>
+      <h3>その日を、<br>ショートムービーに</h3>
+      <p class="text">その日に撮った写真と動画から、縦長のショートムービーを自動でつくります。コースの上を「いまの地点」が進み、ゴールでタイムを数え上げる1本。保存して、そのまま送れます。じっくり残すのはアルバム、さっと見せるのはムービーで。</p>
+      <div class="tags">
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>写真と動画から自動で</span>
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>保存・共有も</span>
+      </div>
+    </div>
+    <div class="pic"><div class="stack s-movie">
+      <div class="phone"><img src="./lp/lp2-movie.webp" alt="ショートムービーの画面。コースの上をいまの地点が進む" width="270" height="587" loading="lazy"></div>
+      <div class="phone mini"><img src="./lp/lp2-movie-goal.webp" alt="ショートムービーのゴールの画面。タイムが大きく出ている" width="160" height="348" loading="lazy"></div>
+    </div></div>
+  </div></section>
+
+  <section class="feature"><div class="in">
+    <div class="words">
+      <p class="num">05</p>
       <h3>ワークアウトも写真も、<br>自動で入る</h3>
       <p class="text">iPhone のヘルスケアにその日のワークアウトがあれば、コース・獲得標高・ラップが並びます。その日に撮った写真や動画も、レースの記録に。</p>
       <div class="tags">
@@ -563,9 +612,9 @@
     <p class="lead">年に1本でも、何本でも。完走証が増えるほど、走った場所も、記録も集まっていきます。まだ走っていない県、もう一度出たい大会。次のレースを探す時間まで、楽しみになります。</p>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">05</p>
+      <p class="num">06</p>
       <h3>走った都道府県が、<br>ひと目でわかる</h3>
       <p class="text">走ったレースの都道府県が日本地図に色づき、都道府県制覇の進み具合がひと目でわかります。次はどこを走ろうか、地図をながめるのも楽しみのひとつ。</p>
       <div class="tags">
@@ -575,9 +624,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-05.webp" alt="走った都道府県が色づいた日本地図の画面" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature alt"><div class="in">
+  <section class="feature"><div class="in">
     <div class="words">
-      <p class="num">06</p>
+      <p class="num">07</p>
       <h3>これまでのレースを、<br>振り返れる</h3>
       <p class="text">完走したレースの数、走った距離、獲得標高、何度も出ているレース。1年ごとに、積み重ねが見えます。</p>
       <div class="tags">
@@ -587,9 +636,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-04.webp" alt="レポートの画面。完走したレースの数・距離・獲得標高・自己ベスト" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">07</p>
+      <p class="num">08</p>
       <h3>これから走るレースも、<br>いっしょに</h3>
       <p class="text">出るレースを入れておくと、レースまでの日数とエントリーの時期をお知らせ。目標タイムと意気込みも残せます。</p>
       <div class="tags">
@@ -599,9 +648,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-06.webp" alt="これから走るレースの一覧の画面。大会までの日数が出ている" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature alt"><div class="in">
+  <section class="feature"><div class="in">
     <div class="words">
-      <p class="num">08</p>
+      <p class="num">09</p>
       <h3>次のレースとタイムを、<br>AI に相談</h3>
       <p class="text">距離・時期・行きたい場所から、次のレースの候補を。これまでの記録から、タイムの目安も考えられます。名前・写真・健康の記録は渡しません。</p>
       <div class="tags">
@@ -671,6 +720,10 @@
     <div class="qa">
       <h3><span class="q">Q</span>レースの写真をフォトブックのようにまとめられますか？</h3>
       <p>はい。レースごとに、完走証・タイム・コースの地図・標高のグラフと、その日に iPhone で撮った写真から、本のようなアルバムを自動でつくります。PDF（A4）にして保存・共有したり、家で印刷したりできます。印刷を注文するサービスではありません。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>ショートムービーはどうやってつくりますか？</h3>
+      <p>レースの詳細の「この日を残す・見せる」から「ムービー」を押すと、その日に撮った写真と動画から iPhone の中でつくります。写真の位置情報や、心拍などのヘルスケアの値は使いません。</p>
     </div>
     <div class="qa">
       <h3><span class="q">Q</span>振り返りを書くのが苦手です。</h3>
