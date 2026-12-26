@@ -8,7 +8,8 @@
      2026-12-19 に「完走するたび、次のレースに出たくなる。」で組み直し。
      手本は Claude outputs/tagcworks-finish-narrative/board-lp-narrative.html（画面はストアのスクショ第6版。すべて架空）。
      2026-12-21 に 1.2（ショートムービー）に合わせ、ファーストビューを C2（地に写真・アルバムの見開き・ムービー・次のレースまで）にし、特長 04 を足した。
-     並び：ヘッダー → ファーストビュー → 帯（走る → 残す → また走りたくなる） → 完走ログとは → 章1（特長 01〜05） → 章2（特長 06〜09） → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
+     2026-12-26 に 1.3（1年のアルバムとムービー）に合わせ、特長 05「1年を、1冊と1本に」を足して、特長を 01〜10 にした（もとの 05〜09 は 06〜10 へ）。
+     並び：ヘッダー → ファーストビュー → 帯（走る → 残す → また走りたくなる） → 完走ログとは → 章1（特長 01〜06） → 章2（特長 07〜10） → 記録は、あなたの手もとに → よくある質問 → 読みもの（finish/tools/build_pages.py が書き出す） → 困ったときは → もう一度 → 黒い帯 → 共通フッター。
      768px でスマホ（1列・特長は文→画面）と PC（左右交互）を切り替える。
      ★完走ログは「超シンプルシリーズ」ではない ── 「超」マーク・シリーズの帯は入れない。
      ★「無料」「広告なし」「値段」「Android」と他社の名前は書かない
@@ -140,13 +141,13 @@
   #lp .about h2 { text-align: center; font-size: 22px; font-weight: 900; line-height: 1.6; }
   #lp .about p { margin-top: 14px; font-size: 15px; line-height: 1.9; color: var(--sub); }
 
-  /* 章の見出し（特長 01〜04・05〜08 の前） */
+  /* 章の見出し（特長 01〜06・07〜10 の前） */
   #lp .chapter { background: #fff; padding: 48px 0 8px; text-align: center; }
   #lp .chapter .no { font-family: var(--num); font-size: 13px; font-weight: 700; letter-spacing: .12em; color: #8A6A0E; }
   #lp .chapter h2 { margin-top: 8px; font-size: min(24px, calc((100vw - 44px) / 14.2)); font-weight: 900; line-height: 1.45; color: var(--green); }
   #lp .chapter .lead { max-width: 760px; margin: 14px auto 0; font-size: 15px; line-height: 1.85; color: var(--sub); }
 
-  /* 特長 01〜09（スマホは文→画面。PC は左右交互。地の色は番号の奇数が白・偶数がクリーム） */
+  /* 特長 01〜10（スマホは文→画面。PC は左右交互。地の色は番号の奇数が白・偶数がクリーム） */
   #lp .feature { background: #fff; padding: 48px 0; }
   #lp .feature.alt { background: var(--cream); }
   #lp .feature .num { font-family: var(--num); font-weight: 800; font-size: 15px; line-height: 1.6; color: #8A6A0E; }
@@ -167,7 +168,14 @@
   #lp .s-movie .phone { left: 0; top: 0; }
   #lp .s-movie .mini { left: auto; right: 0; top: auto; bottom: 0; width: calc(var(--u) * 150); height: calc(var(--u) * 326); border-width: calc(var(--u) * 7); border-radius: calc(var(--u) * 28); box-shadow: 0 18px 40px rgba(0,0,0,.3); }
 
-  /* 05 の端末と、その日の写真・動画 */
+  /* 05 の1年（奥に完走証の壁・手前に稜線の見える表紙・右に1年のムービー。03 と 04 の組み方に合わせる） */
+  #lp .s-year { --w: 540; --h: 640; --pw: 262; --ph: 570; --u: min(.64px, calc((100vw - 52px) / 540)); }
+  #lp .s-year .paper { padding: 0; box-shadow: 0 18px 40px rgba(0,0,0,.32); }
+  #lp .s-year .y1 { left: calc(var(--u) * 8); top: calc(var(--u) * 268); width: calc(var(--u) * 250); transform: rotate(3deg); }
+  #lp .s-year .y2 { left: calc(var(--u) * 14); top: calc(var(--u) * 14); width: calc(var(--u) * 220); transform: rotate(-4deg); }
+  #lp .s-year .phone { left: calc(var(--u) * 256); top: 0; }
+
+  /* 06 の端末と、その日の写真・動画 */
   #lp .s-day { --w: 480; --h: 587; --pw: 248; --ph: 565; --u: min(.72px, calc((100vw - 48px) / 480)); }
   #lp .s-day .phone { left: calc(var(--u) * 210); top: 0; }
   #lp .s-day .phone img { object-fit: cover; }
@@ -271,7 +279,7 @@
     #lp .feature .text { font-size: 16px; }
     #lp .feature .tag { font-size: 14px; }
     #lp .feature .pic { margin-top: 0; flex: none; }
-    #lp .s-album, #lp .s-day, #lp .s-movie { --u: 1px; }
+    #lp .s-album, #lp .s-day, #lp .s-movie, #lp .s-year { --u: 1px; }
     #lp .s-day .len { padding: 3px 7px; font-size: 11px; }
 
     #lp .data { padding: 72px 0; }
@@ -297,7 +305,7 @@
     #lp .hero .in { gap: 40px; }
     #lp .s-hero { --u: .7px; }
     #lp .hero h1 { font-size: min(40px, calc((100vw - 442px) / 12.2)); }
-    #lp .s-album, #lp .s-day, #lp .s-movie { --u: .6px; }
+    #lp .s-album, #lp .s-day, #lp .s-movie, #lp .s-year { --u: .6px; }
     #lp .feature .in { gap: 56px; }
     #lp .feature h3 { font-size: 30px; }
   }
@@ -323,6 +331,7 @@
     "ワークアウトも写真も、自動で入る",
     "自己ベストは、金の額縁でお祝い",
     "レースごとのアルバム（写真と記録から自動で・PDF で保存・印刷）",
+    "1年のアルバムとムービー（PDF で保存・印刷）",
     "インタビューで振り返りを作る",
     "これまでのレースを、振り返れる",
     "走った都道府県が、ひと目でわかる",
@@ -429,6 +438,14 @@
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "レースの詳細の「この日を残す・見せる」から「ムービー」を押すと、その日に撮った写真と動画から iPhone の中でつくります。写真の位置情報や、心拍などのヘルスケアの値は使いません。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "1年分のレースをまとめられますか？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "はい。その年のレースから、1冊のアルバムと1本のムービーを iPhone の中でつくれます。アルバムは PDF（A4）にして保存・印刷できます。レースが1本だけの年もつくれます。"
       }
     },
     {
@@ -559,7 +576,7 @@
     <div class="words">
       <p class="num">03</p>
       <h3>完走の日を、<br>1冊のアルバムに</h3>
-      <p class="text">完走証、タイムや距離などのレースの記録、その日の写真を、1冊のアルバムに自動でまとめます。ページをめくって、あの日を見返せます。PDF にすれば、紙のアルバムにも。</p>
+      <p class="text">完走証、タイムや距離などのレースの記録、その日の写真を、1冊のアルバムに自動でまとめます。ページをめくって、あの日を見返せます。PDF にすれば、紙のアルバムにも。作ったアルバムとムービーは、一覧を「完走証・アルバム・ムービー」で切り替えて見返せます。</p>
       <div class="tags">
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>完走証も記録も1冊に</span>
         <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>ページをめくって見返せる</span>
@@ -591,6 +608,24 @@
   <section class="feature"><div class="in">
     <div class="words">
       <p class="num">05</p>
+      <h3>1年を、<br>1冊と1本に</h3>
+      <p class="text">その年に走ったレースを、1冊のアルバムと1本のムービーにまとめます。アルバムの表紙は、レースの高低図をつないだ「1年の稜線」。完走証を並べたページや、数字で見る1年も入ります。ムービーは、走るたびに「1年の道」に山が描かれていきます。レースが1本だけの年もつくれます。</p>
+      <div class="tags">
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>1年を1冊のアルバムに</span>
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>1年を1本のムービーに</span>
+        <span class="tag"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>PDF（A4）で保存・印刷</span>
+      </div>
+    </div>
+    <div class="pic"><div class="stack s-year">
+      <img class="paper y2" src="./lp/lp3-year-certwall.webp" alt="1年のアルバムの「完走証の壁」のページ。その年の完走証が6枚並んでいる" width="400" height="566" loading="lazy">
+      <img class="paper y1" src="./lp/lp3-year-cover.webp" alt="1年のアルバムの表紙。その年のレースの高低図をつないだ稜線が描かれている" width="400" height="566" loading="lazy">
+      <div class="phone"><img src="./lp/lp3-year-movie.webp" alt="1年のムービーの画面。1年の道に、走ったレースの山が描かれていく" width="270" height="587" loading="lazy"></div>
+    </div></div>
+  </div></section>
+
+  <section class="feature alt"><div class="in">
+    <div class="words">
+      <p class="num">06</p>
       <h3>ワークアウトも写真も、<br>自動で入る</h3>
       <p class="text">iPhone のヘルスケアにその日のワークアウトがあれば、コース・獲得標高・ラップが並びます。その日に撮った写真や動画も、レースの記録に。</p>
       <div class="tags">
@@ -612,9 +647,9 @@
     <p class="lead">年に1本でも、何本でも。完走証が増えるほど、走った場所も、記録も集まっていきます。まだ走っていない県、もう一度出たい大会。次のレースを探す時間まで、楽しみになります。</p>
   </div></section>
 
-  <section class="feature alt"><div class="in">
+  <section class="feature"><div class="in">
     <div class="words">
-      <p class="num">06</p>
+      <p class="num">07</p>
       <h3>走った都道府県が、<br>ひと目でわかる</h3>
       <p class="text">走ったレースの都道府県が日本地図に色づき、都道府県制覇の進み具合がひと目でわかります。次はどこを走ろうか、地図をながめるのも楽しみのひとつ。</p>
       <div class="tags">
@@ -624,9 +659,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-05.webp" alt="走った都道府県が色づいた日本地図の画面" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">07</p>
+      <p class="num">08</p>
       <h3>これまでのレースを、<br>振り返れる</h3>
       <p class="text">完走したレースの数、走った距離、獲得標高、何度も出ているレース。1年ごとに、積み重ねが見えます。</p>
       <div class="tags">
@@ -636,9 +671,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-04.webp" alt="レポートの画面。完走したレースの数・距離・獲得標高・自己ベスト" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature alt"><div class="in">
+  <section class="feature"><div class="in">
     <div class="words">
-      <p class="num">08</p>
+      <p class="num">09</p>
       <h3>これから走るレースも、<br>いっしょに</h3>
       <p class="text">出るレースを入れておくと、レースまでの日数とエントリーの時期をお知らせ。目標タイムと意気込みも残せます。</p>
       <div class="tags">
@@ -648,9 +683,9 @@
     <div class="pic"><div class="phone"><img src="./lp/lp2-06.webp" alt="これから走るレースの一覧の画面。大会までの日数が出ている" width="270" height="587" loading="lazy"></div></div>
   </div></section>
 
-  <section class="feature"><div class="in">
+  <section class="feature alt"><div class="in">
     <div class="words">
-      <p class="num">09</p>
+      <p class="num">10</p>
       <h3>次のレースとタイムを、<br>AI に相談</h3>
       <p class="text">距離・時期・行きたい場所から、次のレースの候補を。これまでの記録から、タイムの目安も考えられます。名前・写真・健康の記録は渡しません。</p>
       <div class="tags">
@@ -724,6 +759,10 @@
     <div class="qa">
       <h3><span class="q">Q</span>ショートムービーはどうやってつくりますか？</h3>
       <p>レースの詳細の「この日を残す・見せる」から「ムービー」を押すと、その日に撮った写真と動画から iPhone の中でつくります。写真の位置情報や、心拍などのヘルスケアの値は使いません。</p>
+    </div>
+    <div class="qa">
+      <h3><span class="q">Q</span>1年分のレースをまとめられますか？</h3>
+      <p>はい。その年のレースから、1冊のアルバムと1本のムービーを iPhone の中でつくれます。アルバムは PDF（A4）にして保存・印刷できます。レースが1本だけの年もつくれます。</p>
     </div>
     <div class="qa">
       <h3><span class="q">Q</span>振り返りを書くのが苦手です。</h3>
