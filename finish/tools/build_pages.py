@@ -48,6 +48,7 @@ IMAGE = BASE + "lp/icon-512.png"
 
 PUBLISHED = "2026-12-15"
 MODIFIED = "2026-12-16"     # 本文を直したら上げる（sitemap の <lastmod> もこれになる）
+LP_MODIFIED = "2026-12-26"  # 紹介ページ（finish/index.html）を直したら上げる。sitemap の /finish/ の <lastmod> になる（読みものの MODIFIED とは別）
 
 BANNED = ["無料", "広告なし", "値段", "Android"]
 # アプリの中で AI が動くと読める言い方は書かない（2026-12-16）
@@ -1126,7 +1127,7 @@ def update_sitemap(text: str) -> str:
     lines = text.split("\n")
     slugs = {a["slug"] for a in ARTICLES} | {r["slug"] for r in RACES}
     sub = re.compile(r"<loc>https://tagc\.works/finish/((?:race/)?[a-z0-9-]+)/</loc>")
-    lp_mod = max([MODIFIED] + [r["modified"] for r in RACES])   # /finish/ はレースレポの一覧も載るので
+    lp_mod = max([LP_MODIFIED, MODIFIED] + [r["modified"] for r in RACES])   # /finish/ は読みものとレースレポの一覧も載るので、いちばん新しい日
     kept = [l for l in lines if not (sub.search(l) and sub.search(l).group(1) in slugs)]
     top = "<loc>https://tagc.works/finish/</loc>"
     for i, l in enumerate(kept):
