@@ -1330,15 +1330,16 @@ INSATSU_CSS = """
 .tate{direction:ltr;writing-mode:vertical-rl;font-family:'Shippori Mincho',serif;color:var(--navy-deep);
   font-size:22px;line-height:2.4;letter-spacing:.14em;height:600px}
 .tate ruby rt{font-size:.48em;color:var(--ink-soft);font-family:inherit;font-weight:500;letter-spacing:0}
-.tate .sp{display:inline-block;width:1px;height:1em}
-.tate .ku{white-space:nowrap}
-@page{size:A4 portrait;margin:14mm 14mm}
+.tate .sp{display:inline-block;width:1px;height:0}
+.tate .ku{white-space:nowrap;margin-inline-end:1em}
+.pdflink{display:inline-block;margin:18px 0 0 16px;padding:12px 4px;font-size:15px}
+.printsheet{display:none}
+@page{size:A4 portrait;margin:0}
 @media print{
   html,body{background:#fff}
   main{padding:0}
-  .sheet{border:0;border-radius:0;padding:0;overflow:visible;direction:ltr}
-  .tate{height:266mm;font-size:18pt;line-height:2.3;letter-spacing:.16em;color:#000;margin-left:auto}
-  .tate ruby rt{color:#333}
+  .sheet{display:none}
+  .printsheet{display:block;width:100%;max-width:209mm;height:auto;max-height:99vh;object-fit:contain;margin:0 auto;break-inside:avoid;page-break-inside:avoid}
 }
 @media(max-width:600px){.tate{font-size:19px;height:520px}}
 """
@@ -1361,9 +1362,11 @@ def page_insatsu(sutra):
   {sum_html(SUMMARY["insatsu/"])}
   {tolink('insatsu')}
   <button class="printbtn" type="button" onclick="window.print()">印刷する</button>
+  <a class="pdflink" href="hannya-shingyo-a4.pdf">PDFで開く（A4・1枚）</a>
 </div></header>
 <main><div class="wrap">
 
+<img class="printsheet" src="hannya-shingyo-a4.svg" width="210" height="297" alt="">
 <div class="sheet"><div class="tate" lang="ja">{tate}</div></div>
 
 <div class="noprint">
