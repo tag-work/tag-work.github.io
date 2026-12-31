@@ -94,7 +94,7 @@ python3 tools/build_footer.py
 |---|---|---|
 | `towa/` | 般若心経とは（成立・歴史・宗派） | スクリプト内の散文 |
 | `zenbun/` | 全文（ふりがな・現代語訳） | `sutra.ts` `sutra_ruby_all.ts` |
-| `insatsu/` | 全文（ふりがな付き・印刷用 A4 縦書き）。印刷すると全文だけが A4 縦1枚に出る（本文 18pt、句の途中で列を折らない） | `sutra.ts` `sutra_ruby_all.ts`（zenbun と同じ `ruby()`） |
+| `insatsu/` | 全文（ふりがな付き・印刷用 A4 縦書き）。印刷のときは `hannya-shingyo-a4.svg`（A4 1枚・余白込み）だけが出る。PDF（`hannya-shingyo-a4.pdf`）も同じ形。**作り直し方は下の「守ること」** | 画面は `sutra.ts` `sutra_ruby_all.ts`（zenbun と同じ `ruby()`）。SVG・PDF は `hannya/tools/insatsu_ku.json` |
 | `imi/` | 意味（9つの場面） | `sutra.ts` |
 | `yougo/` | 用語集15語 | スクリプト内 `GLOSSARY` |
 | `yougo/<語>/` ×15 | 言葉ごとのページ（意味・お経のどこに出るか・その場面の現代語訳・あわせて知りたい言葉） | `GLOSSARY` ＋ `sutra.ts`。URL は `TERM_SLUG` |
@@ -106,6 +106,10 @@ python3 tools/build_footer.py
 守ること:
 
 - **生成物を手で直さない。** 直すならアプリ側のデータか、スクリプト内の定数
+- **`insatsu/` の SVG と PDF は `build_pages.py` では作られない。** お経の本文やふりがなを変えたら、`hannya/tools/insatsu_ku.json` を直し、
+  `hannya/tools/make_insatsu_sheet.py` で SVG を作り直して、PDF も SVG から作り直す（フォントは Shippori Mincho Medium。リポジトリには入れていない）。
+  `python3 hannya/tools/make_insatsu_sheet.py hannya/tools/insatsu_ku.json <フォントの ttf> hannya/insatsu/hannya-shingyo-a4.svg`
+- `insatsu/` の **`@page` の余白は 0 のまま変えない**（余白は SVG の中にある）
 - **更新日はスクリプトの `MODIFIED` の1か所で決める**（2026-12-15）。Article の `dateModified`・各ページの「このページについて」の更新日・
   sitemap.xml の `<lastmod>` が全部これになる。**本文や定数を直したら `MODIFIED` を上げてから流す**。
   `datePublished` は、そのページの index.html が最初に commit された日を git から読む（手で書かない）
